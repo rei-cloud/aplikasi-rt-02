@@ -129,6 +129,33 @@
   .rincian-total .row.total .jml{font-weight:800;color:var(--brand)}
   .rincian-total .cek{margin:8px 0 0;color:var(--muted);font-size:12.5px;line-height:1.55}
   table.kas .ket-sub{color:var(--muted);font-size:12px;margin-top:2px;line-height:1.45}
+  .tx-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+  .tx-tools .search{flex:1 1 220px;margin-bottom:0}
+  .tx-tools select{flex:1 1 170px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);font-size:15px;min-height:50px;outline:none}
+  .tx-tools select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .tx-chips{margin:12px 0 4px}
+  .tx-summary{font-size:13px;color:var(--muted);font-weight:650;margin:10px 2px 12px;line-height:1.6}
+  .tx-summary b{color:var(--ink)}
+  .tx-month{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--brand);margin:18px 2px 9px}
+  .tx-month:first-child{margin-top:2px}
+  .tx-item{display:flex;gap:12px;align-items:flex-start;background:var(--surface);
+    border:1px solid var(--line);border-radius:15px;padding:12px 15px;box-shadow:var(--shadow)}
+  .tx-date{flex:none;width:52px;text-align:center;background:var(--surface2);border:1px solid var(--line);
+    border-radius:12px;padding:7px 0 6px;color:var(--muted)}
+  .tx-date .d{font-size:17px;font-weight:800;line-height:1.1;color:var(--ink)}
+  .tx-date .m{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .tx-main{flex:1;min-width:0}
+  .tx-desc{font-weight:700;font-size:14.5px;line-height:1.4;overflow-wrap:break-word}
+  .tx-badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.03em;
+    padding:2px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand);margin-top:5px}
+  .tx-amt{flex:none;text-align:right}
+  .tx-amt .jml{font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tx-amt .jml.in{color:var(--green)} .tx-amt .jml.out{color:var(--red)}
+  .tx-amt .saldo{font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media (max-width:430px){.tx-item{padding:11px 12px;gap:10px}.tx-date{width:46px}
+    .tx-desc{font-size:13.5px}.tx-amt .jml{font-size:13px}.tx-amt .saldo{font-size:10.5px}}
   .kas-cards{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
   .kas-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
   .kas-card .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
@@ -378,6 +405,7 @@
       <div class="month-detail" id="monthDetail"></div>
     </div>
 
+    <div id="kasBulanan">
     <h2 class="sec" id="kasRincianJudul">Rincian per Bulan</h2>
     <p class="sec-sub" id="kasRincianSub">Angka dalam rupiah.</p>
     <div class="card table-card">
@@ -386,6 +414,24 @@
         <tbody id="kasTable"></tbody>
       </table>
     </div>
+    </div>
+
+    <h2 class="sec" id="txJudul">Daftar Transaksi</h2>
+    <p class="sec-sub" id="txSub"></p>
+    <div class="tx-tools">
+      <div class="search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input type="search" id="txSearch" placeholder="Cari keterangan transaksi…" aria-label="Cari transaksi" autocomplete="off" />
+      </div>
+      <select id="txBulan" aria-label="Filter bulan transaksi"></select>
+    </div>
+    <div class="chips tx-chips" id="txJenis">
+      <button type="button" class="chip on" data-j="0">Semua</button>
+      <button type="button" class="chip" data-j="1">Pemasukan</button>
+      <button type="button" class="chip" data-j="-1">Pengeluaran</button>
+    </div>
+    <p class="tx-summary" id="txSummary"></p>
+    <div id="txList"></div>
   </section>
 
   <!-- ============ IURAN ============ -->
@@ -560,6 +606,13 @@
     masuk:  KAS.rt.masuk.map(function(v,i){ return v + KAS.parkir.masuk[i]; }),
     keluar: KAS.rt.keluar.map(function(v,i){ return v + KAS.parkir.keluar[i]; })
   };
+
+  /* 156 transaksi asli Kas RT (91) & Kas Parkir (65), Januari–November 2026,
+     dari laporan PDF RT.02/12 — sama dengan aplikasi Laporan Kas RT 02.
+     Format: [tanggal, kas (0=Kas RT, 1=Kas Parkir), jenis (1=masuk, -1=keluar),
+     jumlah, keterangan apa adanya dari laporan]. */
+  var SALDO_AWAL_2026 = [4159500, 1915350]; /* Kas RT, Kas Parkir per 1 Jan 2026 */
+  var TX_RT_PARKIR=[["2026-01-03",1,1,100000,"Bpk. Aditya A7 / Livina"],["2026-01-05",0,-1,300000,"Iuran sodetan Pos 2"],["2026-01-07",1,1,100000,"Bpk. Huda A7 / Yaris"],["2026-01-08",1,1,100000,"Bpk. Muntasyr A6/ Innova"],["2026-01-10",0,1,3192000,"Setoran humas RT.02"],["2026-01-11",0,-1,1904000,"Setor kas RW.12"],["2026-01-11",0,-1,168000,"Posyandu"],["2026-01-11",0,-1,448000,"Rukem"],["2026-01-12",1,1,200000,"Bpk. Andi A6"],["2026-01-17",0,-1,142500,"Musholla"],["2026-01-17",1,1,200000,"Bpk. Sardi A6 / Pickup"],["2026-01-18",0,-1,285000,"Dansos"],["2026-01-18",0,-1,408000,"Belanja material pagar"],["2026-01-18",0,1,100000,"Sumbangan dari Bpk. Sardi A6"],["2026-01-18",1,1,100000,"Bpk. Supri A7 / Taruna"],["2026-01-18",1,-1,500000,"Belanja material pagar"],["2026-01-20",0,-1,150000,"Buang sampah"],["2026-01-25",1,-1,270000,"Beli kawat las dll"],["2026-01-25",1,1,50000,"Jual besi"],["2026-02-05",1,1,100000,"Bpk. Muntasyr A6 / Innova"],["2026-02-05",1,1,100000,"Bpk. Andi.H A6/ Exora"],["2026-02-08",1,1,100000,"Bpk. Karsono A6 / HRV"],["2026-02-09",0,1,3308000,"Setoran humas RT.02"],["2026-02-10",0,-1,1904000,"Setoran kas RW.12"],["2026-02-10",0,-1,168000,"Posyandu"],["2026-02-10",0,-1,448000,"Rukem"],["2026-02-10",0,-1,145000,"Musholla"],["2026-02-10",0,-1,290000,"Dansos"],["2026-02-16",0,-1,180000,"Spanduk Ramadhan"],["2026-02-16",1,-1,235000,"Belanja matrial perbaikan talang"],["2026-02-20",1,1,100000,"Bpk. Sardi A6 / Pickup"],["2026-02-25",0,-1,214000,"Beli rokok untuk yang ukur udit"],["2026-03-02",1,1,100000,"Bpk. Supri A7/Taruna"],["2026-03-05",0,-1,1904000,"Setor kas RW. 10"],["2026-03-05",0,-1,168000,"Posyandu"],["2026-03-05",0,-1,448000,"Rukem"],["2026-03-05",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-03-06",1,1,100000,"Bpk. Andi.H A6/Exora"],["2026-03-10",0,1,3110000,"Setoran humas RT. 02"],["2026-03-14",0,1,835000,"Sisa dari THR dan Halbil"],["2026-03-15",0,-1,137500,"Musholla"],["2026-03-15",0,-1,275000,"Dansos"],["2026-04-02",0,1,2856000,"Setor humas RT.02"],["2026-04-05",1,1,100000,"Bpk. Karsono A5/HRV"],["2026-04-06",1,1,100000,"Bpk. Andi H A6/Exora"],["2026-04-08",1,1,100000,"Bpk. Hidayat A6/Sienta"],["2026-04-09",0,-1,1904000,"Setoran kas RW.12"],["2026-04-09",0,-1,168000,"Posyandu"],["2026-04-09",0,-1,448000,"Rukem"],["2026-04-20",0,-1,35000,"Beli gembok"],["2026-04-20",1,1,300000,"Bpk. Sardi A6/Mobilio"],["2026-04-25",0,-1,182200,"Beli tong sampah"],["2026-04-26",0,-1,127500,"Musholla"],["2026-04-26",0,-1,255000,"Dansos"],["2026-05-02",0,-1,1904000,"Setor kas RW.12"],["2026-05-02",0,-1,168000,"Posyandu"],["2026-05-02",0,-1,448000,"Rukem"],["2026-05-02",1,1,100000,"Bpk. Aditya A7 / Livina"],["2026-05-03",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-05-03",1,1,100000,"Bpk. Andi A6/Exora"],["2026-05-14",0,-1,140000,"Beli triplek melamin"],["2026-05-14",0,1,3080000,"Setoran humas RT. 02"],["2026-05-14",0,-1,137500,"Mushola"],["2026-05-14",0,-1,275000,"Dansos"],["2026-05-20",1,1,200000,"Bpk. Sardi A6 / Pickup mobilio"],["2026-05-24",1,1,100000,"Bpk. Firson A5 / Avanza"],["2026-06-02",1,1,100000,"Bpk. Andi. H A6/Exora"],["2026-06-04",1,1,100000,"Bpk. Edi A6/Avanza"],["2026-06-05",0,-1,1904000,"Setor kas RW.12"],["2026-06-05",0,-1,168000,"Posyandu"],["2026-06-05",0,-1,448000,"Rukem"],["2026-06-05",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-06-08",0,1,3054000,"Setoran humas RT.012"],["2026-06-08",1,-1,2000000,"Beli besi tiang kanopi"],["2026-06-08",1,-1,200000,"Ongkos kendaraan"],["2026-06-13",1,1,100000,"Bpk. Supri A7/Taruna"],["2026-06-14",1,1,100000,"Bpk. Karsono"],["2026-06-14",1,-1,436500,"Beli material dan konsumsi"],["2026-06-15",0,-1,100000,"1 Muhamaram 1448"],["2026-06-20",1,1,200000,"Bpk. Sardi A6 / Mobilio Pickup"],["2026-06-21",0,-1,270000,"Dansos"],["2026-06-21",0,-1,135000,"Musholla"],["2026-06-21",0,-1,1000000,"Pertemuan dewan"],["2026-06-21",0,-1,180000,"Biaya spanduk / banner"],["2026-06-21",1,-1,301000,"Konsumsi makan dll"],["2026-06-21",1,-1,300000,"Beli material siku"],["2026-06-21",1,-1,110000,"Beli thiner roll"],["2026-07-04",0,-1,1904000,"Setor kas RW 12"],["2026-07-04",0,-1,168000,"Posyandu"],["2026-07-04",0,-1,448000,"Rukem"],["2026-07-07",1,1,100000,"Bpk.Muntasyr A6 / Innova"],["2026-07-07",1,1,100000,"Bpk. Andi.H A6/Exora"],["2026-07-13",0,1,3166000,"Setoran Humas RT. 02"],["2026-07-13",1,-1,850000,"Beli spandex plus ongkir"],["2026-07-14",1,1,100000,"Bpk. Edi A6 / Avanza"],["2026-07-19",0,-1,140000,"Musholla"],["2026-07-19",0,-1,280000,"Dansos"],["2026-07-19",0,1,100000,"Sumbangan Bpk. Sardi A6"],["2026-07-19",0,-1,111500,"Konsumsi makanan + kue rokok"],["2026-07-19",1,1,100000,"Bpk. Supri A7 / Taruna"],["2026-07-20",1,1,200000,"Bpk. Sardi A6 / Mobilio Pickup"],["2026-07-20",1,-1,98800,"Beli kemoceng 5 pcs"],["2026-08-02",0,-1,1904000,"Setor kas RW.12"],["2026-08-02",0,-1,168000,"Posyandu"],["2026-08-02",0,-1,448000,"Rukem"],["2026-08-02",0,-1,105000,"Beli bambu 5 batang + ongkir"],["2026-08-02",0,-1,168080,"Beli umbul2 20 pcs"],["2026-08-02",1,1,100000,"Bpk. Karsono A5/HRV"],["2026-08-03",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-08-03",1,1,100000,"Bpk. Andi.H A6/Exora"],["2026-08-03",1,1,100000,"Bpk. Supriatin A7/Taruna"],["2026-08-08",0,-1,77830,"Banner 3 pcs"],["2026-08-08",0,-1,106000,"Nasi 7 bungkus"],["2026-08-08",0,-1,16000,"Air minum 1 dus"],["2026-08-14",0,-1,145000,"Musholla"],["2026-08-14",0,-1,290000,"Dansos"],["2026-08-15",0,1,3278000,"Setoran humas RT. 02"],["2026-08-15",0,-1,250000,"Iuran 17 Agustus 2026"],["2026-08-21",1,1,200000,"Bpk. Sardi A6/Mobilio Pikcup"],["2026-08-21",1,1,100000,"Bpk. Edi Iswandi A6/Avanza"],["2026-08-30",0,-1,80000,"Beli tong sampah 1 pcs"],["2026-09-02",1,1,100000,"Bpk. Sahroni A7/Avanza"],["2026-09-03",1,1,100000,"Bpk. Andi. H A6/Exora"],["2026-09-05",1,1,100000,"Bpk. Muntasyr A6 / Innova"],["2026-09-10",0,-1,1904000,"Setor kas RW.12"],["2026-09-10",0,-1,168000,"Posyandu"],["2026-09-10",0,-1,448000,"Rukem"],["2026-09-13",0,1,3166000,"Setoran humas RT.02"],["2026-09-20",0,-1,140000,"Musholla"],["2026-09-20",0,-1,280000,"Dansos"],["2026-09-21",1,1,200000,"Bpk. Sardi A6 / Mobilio pickup"],["2026-10-03",1,1,100000,"Bpk. Andi. H A6/Exora"],["2026-10-03",1,1,100000,"Bpk. Supri A7/Taruna"],["2026-10-06",1,1,100000,"Bpk. Edi A6/Avanza"],["2026-10-07",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-10-10",0,-1,1904000,"Setor kas RW.12"],["2026-10-10",0,-1,168000,"Posyandu"],["2026-10-10",0,-1,448000,"Rukem"],["2026-10-13",1,1,100000,"Bpk. Karsono A5/HRV"],["2026-10-18",0,1,2942000,"Setoran humas RT.02"],["2026-10-19",0,-1,130000,"Musholla"],["2026-10-19",0,-1,260000,"Dansos"],["2026-10-20",0,1,300000,"Sewa aula rapat RW.12"],["2026-10-21",1,1,200000,"Bpk. Sardi A6/Mobilio pickup"],["2026-10-31",0,-1,120000,"Cetak spanduk 2 pcs"],["2026-11-01",1,1,100000,"Bpk. Frits A7"],["2026-11-02",0,-1,1904000,"Setor kas RW.12"],["2026-11-02",0,-1,168000,"Posyandu"],["2026-11-02",0,-1,448000,"Rukem"],["2026-11-04",1,1,100000,"Bpk. Muntasyir A6 / Innova"],["2026-11-04",1,1,100000,"Bpk. Andi. H A6/Exora"],["2026-11-07",1,1,100000,"Bpk. Supriatin A7/Taruna"],["2026-11-08",0,-1,300000,"Biaya konsumsi temu warga RT. 02"],["2026-11-10",0,1,3110000,"Setoran humas"],["2026-11-15",0,-1,137500,"Musholla"],["2026-11-15",0,-1,275000,"Dansos"]];
 
   /* Daftar warga asli RT.02/12 — [no urut, nama suami/istri, blok, no rumah].
      Status iuran semua rumah: belum ada keterangan. */
@@ -739,20 +792,7 @@
     el("kasKeluarSub").textContent = "Desember 2026";
     el("kasChartCard").hidden = true;
     el("kasRincianTotal").hidden = true;
-    el("kasRincianJudul").textContent = "Daftar Transaksi";
-    el("kasRincianSub").textContent = "Transaksi " + k.label + " bulan Desember 2026. Angka dalam rupiah.";
-    el("kasTableHead").innerHTML =
-      '<tr><th>Keterangan</th><th class="num">Masuk</th><th class="num">Keluar</th></tr>';
-    el("kasTable").innerHTML = k.transaksi.map(function(t){
-      return '<tr><td><b>' + t.keterangan + '</b>' +
-        '<div class="ket-sub">' + t.bulan + ' &middot; Pemasukan</div></td>' +
-        '<td class="num pos">' + angka(t.masuk) + '</td>' +
-        '<td class="num">' + angka(t.keluar) + '</td></tr>';
-    }).join("") +
-      '<tr><td><b>Total Desember 2026</b>' +
-      '<div class="ket-sub">Saldo akhir ' + rp(k.saldo) + '</div></td>' +
-      '<td class="num"><b>' + angka(totMasuk) + '</b></td>' +
-      '<td class="num"><b>' + angka(totKeluar) + '</b></td></tr>';
+    el("kasBulanan").hidden = true;
   }
 
   function renderKas(){
@@ -771,6 +811,7 @@
     el("kasKeluarSub").textContent = gabungan
       ? "Kas RT + Kas Parkir, Jan–Nov 2026" : "Januari–November 2026";
     el("kasChartCard").hidden = false;
+    el("kasBulanan").hidden = false;
     el("kasRincianTotal").hidden = !gabungan;
     el("kasRincianJudul").textContent = "Rincian per Bulan";
     el("kasRincianSub").textContent = gabungan
@@ -826,6 +867,164 @@
       '<td class="num ' + (selisih >= 0 ? "pos" : "neg") + '"><b>' + (selisih >= 0 ? "+" : "") + angka(selisih) + '</b></td></tr>';
   }
 
+
+  /* ================= Daftar Transaksi ================= */
+  var BULAN12 = BULAN_PANJANG.concat(["Desember"]);
+  var BULAN12_SINGKAT = BULAN.concat(["Des"]);
+  /* Saldo berjalan per kas + saldo berjalan gabungan Kas RT & Kas Parkir */
+  var TX_SEMUA = (function(){
+    var bal = SALDO_AWAL_2026.slice();
+    var balGab = bal[0] + bal[1];
+    return TX_RT_PARKIR.map(function(t){
+      bal[t[1]] += t[2] * t[3];
+      balGab += t[2] * t[3];
+      return { tanggal: t[0], kas: t[1], jenis: t[2], jumlah: t[3],
+               keterangan: t[4], saldo: bal[t[1]], saldoGabungan: balGab };
+    });
+  })();
+  var TX_KAS_LAIN = ["musolah","dansos","tenda","prelek"].map(function(key){
+    var t = KAS[key].transaksi[0];
+    return { key: key, label: KAS[key].label, keterangan: t.keterangan,
+             jenis: t.masuk > 0 ? 1 : -1, jumlah: t.masuk > 0 ? t.masuk : t.keluar };
+  });
+
+  function txBarisUntuk(key){
+    if (key === "rt" || key === "parkir"){
+      var fund = key === "rt" ? 0 : 1;
+      return TX_SEMUA.filter(function(t){ return t.kas === fund; }).map(function(t){
+        return { bulanKey: t.tanggal.slice(0,7), hari: +t.tanggal.slice(8,10),
+                 bulanIdx: +t.tanggal.slice(5,7) - 1, keterangan: t.keterangan,
+                 jenis: t.jenis, jumlah: t.jumlah, saldo: t.saldo, kasLabel: null };
+      });
+    }
+    if (key === "gabungan"){
+      var rows = TX_SEMUA.map(function(t){
+        return { bulanKey: t.tanggal.slice(0,7), hari: +t.tanggal.slice(8,10),
+                 bulanIdx: +t.tanggal.slice(5,7) - 1, keterangan: t.keterangan,
+                 jenis: t.jenis, jumlah: t.jumlah, saldo: t.saldoGabungan,
+                 kasLabel: t.kas === 0 ? "Kas RT" : "Kas Parkir" };
+      });
+      var saldoGab = rows.length ? rows[rows.length-1].saldo : 0;
+      TX_KAS_LAIN.forEach(function(t){
+        saldoGab += t.jenis * t.jumlah;
+        rows.push({ bulanKey: "2026-12", hari: null, bulanIdx: 11,
+                    keterangan: t.keterangan, jenis: t.jenis, jumlah: t.jumlah,
+                    saldo: saldoGab, kasLabel: t.label });
+      });
+      return rows;
+    }
+    var lain = TX_KAS_LAIN.filter(function(t){ return t.key === key; })[0];
+    return [{ bulanKey: "2026-12", hari: null, bulanIdx: 11,
+              keterangan: lain.keterangan, jenis: lain.jenis,
+              jumlah: lain.jumlah, saldo: lain.jenis * lain.jumlah, kasLabel: null }];
+  }
+
+  var txFilter = { q: "", bulan: "semua", jenis: 0 };
+  var txKasTerakhir = null;
+
+  function escTx(t){
+    return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function renderTx(){
+    var key = kasAktif;
+    var semua = txBarisUntuk(key);
+    var k = KAS[key];
+
+    el("txJudul").textContent = "Daftar Transaksi " +
+      (key === "gabungan" ? "Semua Kas" : k.label);
+    if (key === "rt" || key === "parkir"){
+      el("txSub").textContent = semua.length + " transaksi asli " + k.label +
+        " Januari–November 2026 dari laporan RT.02/12. Keterangan ditulis apa adanya dari laporan. " +
+        "Saldo berjalan adalah saldo " + k.label + " setelah transaksi itu, dimulai dari saldo awal " +
+        "1 Januari 2026 sebesar " + rp(SALDO_AWAL_2026[key === "rt" ? 0 : 1]) + ".";
+    } else if (key === "gabungan"){
+      el("txSub").textContent = semua.length + " transaksi: 156 transaksi Kas RT & Kas Parkir " +
+        "Januari–November 2026 ditambah 4 transaksi Kas Musolah, Dansos, Tenda, dan Prelek " +
+        "Desember 2026. Saldo berjalan adalah total saldo kas yang sudah tercatat setelah transaksi itu.";
+    } else {
+      el("txSub").textContent = "1 transaksi " + k.label + " Desember 2026. " + k.bendahara;
+    }
+
+    if (txKasTerakhir !== key){
+      txKasTerakhir = key;
+      txFilter = { q: "", bulan: "semua", jenis: 0 };
+      el("txSearch").value = "";
+      Array.prototype.forEach.call(el("txJenis").children, function(b){
+        b.classList.toggle("on", b.dataset.j === "0");
+      });
+      var bulanAda = [];
+      semua.forEach(function(r){
+        if (bulanAda.indexOf(r.bulanKey) < 0) bulanAda.push(r.bulanKey);
+      });
+      bulanAda.sort();
+      el("txBulan").innerHTML = '<option value="semua">Semua bulan</option>' +
+        bulanAda.map(function(bk){
+          return '<option value="' + bk + '">' + BULAN12[+bk.slice(5,7)-1] + ' 2026</option>';
+        }).join("");
+      el("txBulan").value = "semua";
+    }
+
+    var q = txFilter.q;
+    var rows = semua.filter(function(r){
+      if (txFilter.bulan !== "semua" && r.bulanKey !== txFilter.bulan) return false;
+      if (txFilter.jenis !== 0 && r.jenis !== txFilter.jenis) return false;
+      if (q && r.keterangan.toLowerCase().indexOf(q) < 0 &&
+          !(r.kasLabel && r.kasLabel.toLowerCase().indexOf(q) >= 0)) return false;
+      return true;
+    });
+    /* Terbaru di atas */
+    rows = rows.slice().reverse();
+
+    var totMasuk = 0, totKeluar = 0;
+    rows.forEach(function(r){ if (r.jenis > 0) totMasuk += r.jumlah; else totKeluar += r.jumlah; });
+    var selisih = totMasuk - totKeluar;
+    el("txSummary").innerHTML = "<b>" + rows.length + "</b> transaksi &middot; Masuk <b class=\"pos\">" +
+      rp(totMasuk) + "</b> &middot; Keluar <b class=\"neg\">" + rp(totKeluar) +
+      "</b> &middot; Selisih <b>" + (selisih >= 0 ? "+" : "") + rp(selisih) + "</b>";
+
+    if (!rows.length){
+      el("txList").innerHTML = '<div class="card empty">Tidak ada transaksi yang cocok dengan pencarian atau saringan ini.</div>';
+      return;
+    }
+    var html = "", cur = "";
+    rows.forEach(function(r){
+      if (r.bulanKey !== cur){
+        if (cur) html += "</div>";
+        cur = r.bulanKey;
+        html += '<div class="tx-month">' + BULAN12[r.bulanIdx] + ' 2026</div><div class="list">';
+      }
+      html += '<article class="tx-item">' +
+        '<div class="tx-date"><div class="d">' + (r.hari === null ? "–" : r.hari) + '</div>' +
+        '<div class="m">' + BULAN12_SINGKAT[r.bulanIdx] + ' 2026</div></div>' +
+        '<div class="tx-main"><div class="tx-desc">' + escTx(r.keterangan) + '</div>' +
+        (r.kasLabel ? '<span class="tx-badge">' + escTx(r.kasLabel) + '</span>' : '') + '</div>' +
+        '<div class="tx-amt"><div class="jml ' + (r.jenis > 0 ? "in" : "out") + '">' +
+        (r.jenis > 0 ? "+" : "−") + rp(r.jumlah) + '</div>' +
+        '<div class="saldo">Saldo ' + rp(r.saldo) + '</div></div></article>';
+    });
+    html += "</div>";
+    el("txList").innerHTML = html;
+  }
+
+  el("txSearch").addEventListener("input", function(){
+    txFilter.q = this.value.trim().toLowerCase();
+    renderTx();
+  });
+  el("txBulan").addEventListener("change", function(){
+    txFilter.bulan = this.value;
+    renderTx();
+  });
+  Array.prototype.forEach.call(el("txJenis").children, function(b){
+    b.addEventListener("click", function(){
+      txFilter.jenis = +b.dataset.j;
+      Array.prototype.forEach.call(el("txJenis").children, function(x){
+        x.classList.toggle("on", x === b);
+      });
+      renderTx();
+    });
+  });
+
   Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(b){
     b.addEventListener("click", function(){
       kasAktif = b.dataset.kas;
@@ -833,9 +1032,11 @@
         x.classList.toggle("on", x === b);
       });
       renderKas();
+      renderTx();
     });
   });
   renderKas();
+  renderTx();
 
   /* ================= Iuran ================= */
   var filterIuran = "semua";
