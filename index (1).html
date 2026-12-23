@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Aplikasi RT 02 — RT.02/12 Taman Kota Permai 2</title>
+<style>
+  :root{
+    --bg:#e9f1ec; --surface:#ffffff; --surface2:#f2f7f4; --ink:#16302a; --muted:#5c7268;
+    --line:#d8e5dd; --brand:#0c6b4f; --brand-deep:#084c39; --brand-soft:#dff0e7;
+    --amber:#e8a13a; --amber-soft:#fbeed3; --red:#c2452d; --red-soft:#f9e3dd;
+    --green:#178a5b; --shadow:0 10px 30px rgba(8,60,45,.10);
+    --nav-h:68px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1713; --surface:#16241e; --surface2:#1b2c24; --ink:#e8f2ec; --muted:#9db4a8;
+      --line:#2a3f35; --brand:#2fae82; --brand-deep:#0e3d2f; --brand-soft:#1d3a2f;
+      --amber:#f0b45c; --amber-soft:#3a2f18; --red:#e07a5f; --red-soft:#3d241d;
+      --green:#3ec98d; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 18px);
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:linear-gradient(150deg,var(--brand) 0%,var(--brand-deep) 78%);
+    color:#fff;border-radius:0 0 28px 28px;padding:26px 0 22px;position:relative;overflow:hidden;
+  }
+  .hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;
+    background:rgba(255,255,255,.08);box-shadow:-70px 90px 0 -30px rgba(255,255,255,.06)}
+  .hero .wrap{position:relative;z-index:1}
+  .hero .rt-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+  .hero h1{margin:14px 0 2px;font-size:27px;line-height:1.18;font-weight:800;letter-spacing:-.01em}
+  .hero .sub{margin:0;color:rgba(255,255,255,.85);font-size:14px}
+  .hero .saldo{margin-top:20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    border-radius:18px;padding:16px 18px;backdrop-filter:blur(4px)}
+  .hero .saldo .lbl{font-size:12.5px;color:rgba(255,255,255,.85);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .hero .saldo .amt{font-size:32px;font-weight:800;margin:3px 0 2px;letter-spacing:-.01em}
+  .hero .saldo .per{font-size:13px;color:rgba(255,255,255,.85)}
+  .hero .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .hero .split>div{background:rgba(0,0,0,.16);border-radius:14px;padding:11px 14px}
+  .hero .split .k{font-size:12px;color:rgba(255,255,255,.85);font-weight:600}
+  .hero .split .v{font-size:16px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+
+  /* ---------- Sections ---------- */
+  main{padding-top:20px}
+  section.page{display:none}
+  section.page.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){section.page.active{animation:none}html{scroll-behavior:auto}}
+  h2.sec{font-size:19px;margin:22px 0 4px;font-weight:800;letter-spacing:-.01em}
+  h2.sec:first-child{margin-top:2px}
+  p.sec-sub{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.5}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:999px;
+    background:var(--amber-soft);color:#9a6414}
+  @media (prefers-color-scheme:dark){.tag{color:var(--amber)}}
+  .note{display:flex;gap:10px;background:var(--amber-soft);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;font-size:13px;line-height:1.55;margin-bottom:14px}
+  .note svg{flex:none;margin-top:1px;color:#9a6414}
+  @media (prefers-color-scheme:dark){.note svg{color:var(--amber)}}
+
+  /* menu grid */
+  .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+  .menu-btn{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 8px 13px;
+    display:flex;flex-direction:column;align-items:center;gap:9px;font-size:13px;font-weight:700;box-shadow:var(--shadow);
+    min-height:96px;transition:transform .12s ease,border-color .12s ease}
+  .menu-btn:active{transform:scale(.97)}
+  .menu-btn .ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+  .menu-btn:nth-child(2) .ic{background:var(--amber-soft);color:#b5781c}
+  .menu-btn:nth-child(3) .ic{background:#e2ecfa;color:#2f5da8}
+  .menu-btn:nth-child(4) .ic{background:#f3e4f7;color:#7c3fa0}
+  .menu-btn:nth-child(5) .ic{background:#fde7e0;color:#c2502f}
+  .menu-btn:nth-child(6) .ic{background:#e0f3f5;color:#17707c}
+  @media (prefers-color-scheme:dark){
+    .menu-btn:nth-child(3) .ic{background:#1d2c44;color:#8fb4e8}
+    .menu-btn:nth-child(4) .ic{background:#33203f;color:#c99ae0}
+    .menu-btn:nth-child(5) .ic{background:#3d241d;color:#eda58c}
+    .menu-btn:nth-child(6) .ic{background:#17333a;color:#7fc7d1}
+    .menu-btn:nth-child(2) .ic{color:var(--amber)}
+  }
+
+  /* announcements & agenda */
+  .list{display:flex;flex-direction:column;gap:11px}
+  .item{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+  .item .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+  .item h3{margin:0;font-size:15.5px;font-weight:750}
+  .item p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .item .when{font-size:12.5px;color:var(--brand);font-weight:700}
+  .agenda-item{display:flex;gap:14px;align-items:flex-start}
+  .date-box{flex:none;width:54px;text-align:center;background:var(--brand-soft);color:var(--brand);
+    border-radius:14px;padding:8px 0 7px}
+  .date-box .d{font-size:20px;font-weight:800;line-height:1}
+  .date-box .m{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+
+  /* kas */
+  .seg{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;background:var(--surface2);
+    border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+  .seg button{border:0;background:transparent;border-radius:10px;padding:10px 3px;font-weight:700;font-size:13px;
+    line-height:1.3;color:var(--muted);min-height:48px;grid-column:span 4}
+  .seg button:nth-child(n+4){grid-column:span 3}
+  .seg button.on{background:var(--brand);color:#fff}
+  .chart-card[hidden]{display:none}
+  .rincian-total{margin-bottom:14px}
+  .rincian-total[hidden]{display:none}
+  .rincian-total h3{margin:0 0 4px;font-size:15.5px;font-weight:800}
+  .rincian-total .sub{margin:0 0 10px;color:var(--muted);font-size:12.5px;line-height:1.5}
+  .rincian-total .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .rincian-total .row .nama{font-weight:650}
+  .rincian-total .row .nama small{display:block;color:var(--muted);font-size:11.5px;font-weight:550;margin-top:1px}
+  .rincian-total .row .jml{font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rincian-total .row.total{border-bottom:0;padding-top:10px;font-size:15px}
+  .rincian-total .row.total .nama{font-weight:800}
+  .rincian-total .row.total .jml{font-weight:800;color:var(--brand)}
+  .rincian-total .cek{margin:8px 0 0;color:var(--muted);font-size:12.5px;line-height:1.55}
+  table.kas .ket-sub{color:var(--muted);font-size:12px;margin-top:2px;line-height:1.45}
+  .tx-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+  .tx-tools .search{flex:1 1 220px;margin-bottom:0}
+  .tx-tools select{flex:1 1 170px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);font-size:15px;min-height:50px;outline:none}
+  .tx-tools select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .tx-chips{margin:12px 0 4px}
+  .tx-summary{font-size:13px;color:var(--muted);font-weight:650;margin:10px 2px 12px;line-height:1.6}
+  .tx-summary b{color:var(--ink)}
+  .tx-month{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--brand);margin:18px 2px 9px}
+  .tx-month:first-child{margin-top:2px}
+  .tx-item{display:flex;gap:12px;align-items:flex-start;background:var(--surface);
+    border:1px solid var(--line);border-radius:15px;padding:12px 15px;box-shadow:var(--shadow)}
+  .tx-date{flex:none;width:52px;text-align:center;background:var(--surface2);border:1px solid var(--line);
+    border-radius:12px;padding:7px 0 6px;color:var(--muted)}
+  .tx-date .d{font-size:17px;font-weight:800;line-height:1.1;color:var(--ink)}
+  .tx-date .m{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .tx-main{flex:1;min-width:0}
+  .tx-desc{font-weight:700;font-size:14.5px;line-height:1.4;overflow-wrap:break-word}
+  .tx-badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.03em;
+    padding:2px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand);margin-top:5px}
+  .tx-amt{flex:none;text-align:right}
+  .tx-amt .jml{font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tx-amt .jml.in{color:var(--green)} .tx-amt .jml.out{color:var(--red)}
+  .tx-amt .saldo{font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media (max-width:430px){.tx-item{padding:11px 12px;gap:10px}.tx-date{width:46px}
+    .tx-desc{font-size:13.5px}.tx-amt .jml{font-size:13px}.tx-amt .saldo{font-size:10.5px}}
+  .kas-cards{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+  .kas-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+  .kas-card .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .kas-card .v{font-size:19px;font-weight:800;margin-top:4px}
+  .kas-card .v.in{color:var(--green)} .kas-card .v.out{color:var(--red)}
+  .kas-card .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .chart-card{padding:16px 12px 10px}
+  .legend{display:flex;gap:18px;font-size:12.5px;font-weight:650;color:var(--muted);padding:0 4px 10px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .dot.in{background:var(--green)} .dot.out{background:var(--amber)}
+  .chart{display:flex;align-items:flex-end;gap:2px;height:170px;padding:0 2px}
+  .bar-group{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;
+    background:none;border:0;padding:0;min-height:44px;border-radius:8px}
+  .bar-group .bars{display:flex;align-items:flex-end;gap:2px;height:138px}
+  .bar{width:9px;border-radius:4px 4px 0 0;min-height:2px}
+  @media (min-width:560px){.bar{width:14px}}
+  .bar.in{background:var(--green)} .bar.out{background:var(--amber)}
+  .bar-group .ml{font-size:10.5px;color:var(--muted);font-weight:650;margin-top:6px}
+  .bar-group.sel{background:var(--surface2)}
+  .bar-group.sel .ml{color:var(--brand);font-weight:800}
+  .month-detail{margin-top:12px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+  .month-detail h3{margin:0 0 8px;font-size:15px}
+  .month-detail .row{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0}
+  .month-detail .row b.in{color:var(--green)} .month-detail .row b.out{color:var(--red)}
+  table.kas{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.kas th{text-align:left;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;
+    padding:8px 6px;border-bottom:1px solid var(--line)}
+  table.kas td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.kas tr:last-child td{border-bottom:0}
+  table.kas .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.kas th.num{text-align:right}
+  .pos{color:var(--green);font-weight:700}.neg{color:var(--red);font-weight:700}
+  .table-card{padding:6px 10px}
+
+  /* iuran */
+  .search{position:relative;margin-bottom:12px}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .search input{width:100%;padding:14px 14px 14px 44px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);font-size:15px;min-height:50px;outline:none}
+  .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .chips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;
+    font-weight:700;font-size:13px;color:var(--muted);min-height:40px}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .iuran-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .iuran-stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+  .iuran-stat .v{font-size:24px;font-weight:800;line-height:1.1;color:var(--brand)}
+  .iuran-stat .k{font-size:12px;font-weight:700;color:var(--muted);margin-top:4px;line-height:1.35}
+  .iuran-count{font-size:13px;color:var(--muted);font-weight:650;margin:0 2px 10px}
+  .warga{display:flex;align-items:flex-start;gap:13px;background:var(--surface);border:1px solid var(--line);
+    border-radius:15px;padding:12px 15px;box-shadow:var(--shadow)}
+  .avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--brand-soft);color:var(--brand);
+    display:grid;place-items:center;font-weight:800;font-size:15px}
+  .warga .info{flex:1;min-width:0}
+  .warga .nm{font-weight:750;font-size:14.5px;line-height:1.4;overflow-wrap:break-word}
+  .warga .nm.kosong{color:var(--muted);font-style:italic;font-weight:650}
+  .warga .bl{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .status{flex:none;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:999px;
+    text-align:center;line-height:1.3;max-width:118px;margin-top:2px}
+  .status.unknown{background:var(--amber-soft);color:#9a6414}
+  @media (prefers-color-scheme:dark){.status.unknown{color:var(--amber)}}
+  .empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:14px}
+
+  /* form surat */
+  .field{margin-bottom:15px}
+  .field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:7px}
+  .field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1px solid var(--line);
+    border-radius:13px;background:var(--surface);font-size:15px;min-height:50px;outline:none}
+  .field textarea{min-height:88px;resize:vertical;line-height:1.5}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .field .err{display:none;color:var(--red);font-size:12.5px;margin-top:6px;font-weight:650}
+  .field.invalid input,.field.invalid textarea{border-color:var(--red)}
+  .field.invalid .err{display:block}
+  .btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:15px;
+    background:#1faa59;color:#fff;font-weight:800;font-size:16px;padding:16px;min-height:56px;
+    box-shadow:0 8px 20px rgba(31,170,89,.30);text-decoration:none}
+  .btn-wa:active{transform:scale(.99)}
+  .btn-ghost{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;
+    border:1px solid var(--line);background:var(--surface);border-radius:15px;font-weight:750;font-size:14.5px;
+    padding:14px;min-height:52px;color:var(--brand)}
+  .preview{background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:14px 16px;
+    font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin-top:16px}
+  .preview .ph{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    display:block;margin-bottom:7px;white-space:normal}
+  .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);
+    background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;
+    opacity:0;pointer-events:none;transition:.25s ease;z-index:60;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* jadwal */
+  .ronda-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:430px){.ronda-grid{grid-template-columns:1fr}}
+  .ronda{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:13px 15px;box-shadow:var(--shadow)}
+  .ronda .hari{font-weight:800;color:var(--brand);font-size:14px;margin-bottom:4px}
+  .ronda .petugas{font-size:13.5px;color:var(--muted);line-height:1.6}
+
+  /* kontak */
+  .pengurus{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);
+    border-radius:17px;padding:15px 16px;box-shadow:var(--shadow)}
+  .pengurus .avatar{width:50px;height:50px;font-size:17px}
+  .pengurus .info{flex:1;min-width:0}
+  .pengurus .jabatan{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--brand)}
+  .pengurus .nm{font-weight:800;font-size:16px;margin:1px 0}
+  .pengurus .no{font-size:13px;color:var(--muted)}
+  .wa-btn{flex:none;display:inline-flex;align-items:center;gap:7px;background:#1faa59;color:#fff;text-decoration:none;
+    font-weight:800;font-size:13.5px;padding:12px 16px;border-radius:999px;min-height:46px}
+
+  footer{text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6;padding:26px 20px 4px}
+
+  /* bottom nav */
+  nav.bottom{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);
+    border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(8,60,45,.08);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  nav.bottom .inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+  nav.bottom button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:9px 2px 8px;font-size:11px;font-weight:700;color:var(--muted);min-height:var(--nav-h)}
+  nav.bottom button .ic{display:grid;place-items:center;width:44px;height:28px;border-radius:999px}
+  nav.bottom button.on{color:var(--brand)}
+  nav.bottom button.on .ic{background:var(--brand-soft)}
+  @media (min-width:760px){
+    .hero h1{font-size:32px}
+    .menu-grid{grid-template-columns:repeat(5,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="rt-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      Aplikasi Warga RT
+    </span>
+    <h1>RT.02/12 Taman Kota Permai 2</h1>
+    <p class="sub">Tangerang — informasi, kas, iuran, dan layanan warga dalam satu genggaman.</p>
+    <div class="saldo">
+      <div class="lbl">Total Saldo Kas (6 Kas)</div>
+      <div class="amt">Rp8.874.440</div>
+      <div class="per">Kas RT &amp; Kas Parkir per akhir November 2026 &middot; Kas Musolah, Dansos, Tenda &amp; Prelek per Desember 2026</div>
+      <div class="split">
+        <div><div class="k">Kas RT</div><div class="v">Rp3.260.390</div></div>
+        <div><div class="k">Kas Parkir</div><div class="v">Rp2.964.050</div></div>
+        <div><div class="k">Kas Musolah</div><div class="v">Rp1.200.000</div></div>
+        <div><div class="k">Kas Dansos</div><div class="v">Rp300.000</div></div>
+        <div><div class="k">Kas Tenda</div><div class="v">Rp800.000</div></div>
+        <div><div class="k">Kas Prelek</div><div class="v">Rp350.000</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ BERANDA ============ -->
+  <section class="page active" id="page-beranda">
+    <h2 class="sec">Menu Layanan</h2>
+    <p class="sec-sub">Ketuk menu di bawah ini, atau gunakan tombol navigasi di bagian bawah layar.</p>
+    <div class="menu-grid" id="menuGrid"></div>
+
+    <h2 class="sec">Pengumuman</h2>
+    <p class="sec-sub">Kabar terbaru dari pengurus RT untuk seluruh warga.</p>
+    <div class="list">
+      <article class="item">
+        <div class="top"><span class="tag">Contoh</span><span class="when">Pengumuman</span></div>
+        <h3>Total saldo keenam kas sudah diperbarui</h3>
+        <p>Total saldo keenam kas RT.02/12 sebesar <b>Rp8.874.440</b>: Kas RT Rp3.260.390, Kas Parkir Rp2.964.050, Kas Musolah Rp1.200.000, Kas Dansos Rp300.000, Kas Tenda Rp800.000, dan Kas Prelek Rp350.000. Rinciannya bisa dilihat warga di menu Laporan Kas, tab Gabungan.</p>
+      </article>
+      <article class="item">
+        <div class="top"><span class="tag">Contoh</span><span class="when">Pengumuman</span></div>
+        <h3>Iuran warga bulan Desember</h3>
+        <p>Warga yang belum melunasi iuran bulan ini dimohon segera menghubungi bendahara. Status iuran dapat dicek sendiri di menu Iuran Warga.</p>
+      </article>
+      <article class="item">
+        <div class="top"><span class="tag">Contoh</span><span class="when">Pengumuman</span></div>
+        <h3>Jaga kebersihan lingkungan</h3>
+        <p>Mohon warga memilah sampah rumah tangga dan tidak membuang sampah di saluran air, terutama saat musim hujan.</p>
+      </article>
+    </div>
+
+    <h2 class="sec">Kegiatan Terdekat</h2>
+    <p class="sec-sub">Agenda rutin warga RT.02/12.</p>
+    <div class="list" id="agendaHome"></div>
+  </section>
+
+  <!-- ============ LAPORAN KAS ============ -->
+  <section class="page" id="page-kas">
+    <h2 class="sec">Laporan Kas</h2>
+    <p class="sec-sub" id="kasSecSub">Pemasukan dan pengeluaran Januari–November 2026. Warga dapat melihat laporan ini kapan saja; data hanya diubah oleh bendahara.</p>
+
+    <div class="seg" role="tablist" aria-label="Pilih kas">
+      <button type="button" data-kas="rt" class="on">Kas RT</button>
+      <button type="button" data-kas="parkir">Kas Parkir</button>
+      <button type="button" data-kas="gabungan">Gabungan</button>
+      <button type="button" data-kas="musolah">Kas Musolah</button>
+      <button type="button" data-kas="dansos">Kas Dansos</button>
+      <button type="button" data-kas="tenda">Kas Tenda</button>
+      <button type="button" data-kas="prelek">Kas Prelek</button>
+    </div>
+
+    <div class="kas-cards">
+      <div class="kas-card">
+        <div class="k" id="kasSaldoJudul">Saldo Akhir Nov 2026</div>
+        <div class="v" id="kasSaldo">–</div>
+        <div class="s" id="kasSaldoLabel">Kas RT</div>
+      </div>
+      <div class="kas-card">
+        <div class="k" id="kasSelisihJudul">Selisih Jan–Nov</div>
+        <div class="v" id="kasSelisih">–</div>
+        <div class="s" id="kasSelisihSub">Pemasukan dikurangi pengeluaran</div>
+      </div>
+      <div class="kas-card">
+        <div class="k">Total Pemasukan</div>
+        <div class="v in" id="kasMasuk">–</div>
+        <div class="s" id="kasMasukSub">Januari–November 2026</div>
+      </div>
+      <div class="kas-card">
+        <div class="k">Total Pengeluaran</div>
+        <div class="v out" id="kasKeluar">–</div>
+        <div class="s" id="kasKeluarSub">Januari–November 2026</div>
+      </div>
+    </div>
+
+    <div class="card rincian-total" id="kasRincianTotal" hidden>
+      <h3>Rincian Total Saldo 6 Kas</h3>
+      <p class="sub">Jumlahkan keenam kas di bawah ini untuk memeriksa total saldonya.</p>
+      <div class="row"><span class="nama">Kas RT<small>Per akhir November 2026</small></span><span class="jml">Rp3.260.390</span></div>
+      <div class="row"><span class="nama">Kas Parkir<small>Per akhir November 2026</small></span><span class="jml">Rp2.964.050</span></div>
+      <div class="row"><span class="nama">Kas Musolah<small>Per Desember 2026</small></span><span class="jml">Rp1.200.000</span></div>
+      <div class="row"><span class="nama">Kas Dansos<small>Per Desember 2026</small></span><span class="jml">Rp300.000</span></div>
+      <div class="row"><span class="nama">Kas Tenda<small>Per Desember 2026</small></span><span class="jml">Rp800.000</span></div>
+      <div class="row"><span class="nama">Kas Prelek<small>Per Desember 2026</small></span><span class="jml">Rp350.000</span></div>
+      <div class="row total"><span class="nama">Total Saldo 6 Kas</span><span class="jml">Rp8.874.440</span></div>
+      <p class="cek">Sebagai pembanding: saldo gabungan Kas RT + Kas Parkir per akhir November 2026 adalah Rp6.224.440. Ditambah Kas Musolah, Dansos, Tenda, dan Prelek sebesar Rp2.650.000, total keseluruhan menjadi Rp8.874.440.</p>
+    </div>
+
+    <div class="card chart-card" id="kasChartCard">
+      <div class="legend">
+        <span><i class="dot in"></i>Pemasukan</span>
+        <span><i class="dot out"></i>Pengeluaran</span>
+        <span style="margin-left:auto;font-weight:500">Ketuk bulan untuk rincian</span>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="month-detail" id="monthDetail"></div>
+    </div>
+
+    <div id="kasBulanan">
+    <h2 class="sec" id="kasRincianJudul">Rincian per Bulan</h2>
+    <p class="sec-sub" id="kasRincianSub">Angka dalam rupiah.</p>
+    <div class="card table-card">
+      <table class="kas">
+        <thead id="kasTableHead"><tr><th>Bulan</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Selisih</th></tr></thead>
+        <tbody id="kasTable"></tbody>
+      </table>
+    </div>
+    </div>
+
+    <h2 class="sec" id="txJudul">Daftar Transaksi</h2>
+    <p class="sec-sub" id="txSub"></p>
+    <div class="tx-tools">
+      <div class="search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input type="search" id="txSearch" placeholder="Cari keterangan transaksi…" aria-label="Cari transaksi" autocomplete="off" />
+      </div>
+      <select id="txBulan" aria-label="Filter bulan transaksi"></select>
+    </div>
+    <div class="chips tx-chips" id="txJenis">
+      <button type="button" class="chip on" data-j="0">Semua</button>
+      <button type="button" class="chip" data-j="1">Pemasukan</button>
+      <button type="button" class="chip" data-j="-1">Pengeluaran</button>
+    </div>
+    <p class="tx-summary" id="txSummary"></p>
+    <div id="txList"></div>
+  </section>
+
+  <!-- ============ IURAN ============ -->
+  <section class="page" id="page-iuran">
+    <h2 class="sec">Iuran Warga</h2>
+    <p class="sec-sub">Daftar warga Blok A5, A6, dan A7. Status iuran setiap rumah saat ini <b>belum ada keterangan</b>. Ketik nama atau blok rumah untuk mencari.</p>
+
+    <div class="iuran-stats">
+      <div class="iuran-stat"><div class="v">70</div><div class="k">Rumah terdaftar</div></div>
+      <div class="iuran-stat"><div class="v">65</div><div class="k">Terisi nama</div></div>
+      <div class="iuran-stat"><div class="v">5</div><div class="k">Belum ada nama</div></div>
+    </div>
+
+    <div class="search">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input type="search" id="iuranSearch" placeholder="Cari nama atau blok, mis. A6 No. 18…" aria-label="Cari warga" autocomplete="off" />
+    </div>
+    <div class="chips" id="iuranChips">
+      <button type="button" class="chip on" data-f="semua">Semua blok</button>
+      <button type="button" class="chip" data-f="A5">Blok A5</button>
+      <button type="button" class="chip" data-f="A6">Blok A6</button>
+      <button type="button" class="chip" data-f="A7">Blok A7</button>
+    </div>
+    <p class="iuran-count" id="iuranCount"></p>
+    <div class="list" id="iuranList"></div>
+  </section>
+
+  <!-- ============ PENGAJUAN SURAT ============ -->
+  <section class="page" id="page-surat">
+    <h2 class="sec">Pengajuan Surat</h2>
+    <p class="sec-sub">Isi formulir di bawah ini, lalu ketuk tombol WhatsApp. Pesan pengajuan akan terisi otomatis dan terkirim ke pengurus RT.</p>
+
+    <div class="note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>Pengajuan surat dikirim ke WhatsApp Sekretaris RT.02/12, <b>GHINA AYUDYA ZARANI</b>.</span>
+    </div>
+
+    <form id="suratForm" novalidate>
+      <div class="field" id="f-nama">
+        <label for="inNama">Nama lengkap</label>
+        <input id="inNama" type="text" placeholder="Contoh: Budi Santoso" autocomplete="name" />
+        <div class="err">Nama lengkap wajib diisi.</div>
+      </div>
+      <div class="field">
+        <label for="inAlamat">Alamat / blok rumah</label>
+        <input id="inAlamat" type="text" placeholder="Contoh: Blok C No. 12" autocomplete="street-address" />
+      </div>
+      <div class="field">
+        <label for="inJenis">Jenis surat</label>
+        <select id="inJenis">
+          <option>Surat Keterangan Domisili</option>
+          <option>Surat Pengantar KTP</option>
+          <option>Surat Pengantar KK</option>
+          <option>Surat Pengantar SKCK</option>
+          <option>Surat Keterangan Usaha</option>
+          <option>Surat Keterangan Tidak Mampu</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+      <div class="field" id="f-keperluan">
+        <label for="inKeperluan">Keperluan</label>
+        <textarea id="inKeperluan" placeholder="Contoh: Untuk keperluan administrasi bank"></textarea>
+        <div class="err">Keperluan wajib diisi.</div>
+      </div>
+      <div class="field" id="f-hp">
+        <label for="inHp">Nomor HP / WhatsApp Anda</label>
+        <input id="inHp" type="tel" inputmode="tel" placeholder="Contoh: 0812 3456 7890" autocomplete="tel" />
+        <div class="err">Nomor HP wajib diisi agar pengurus bisa menghubungi Anda.</div>
+      </div>
+
+      <a class="btn-wa" id="btnWaSurat" href="#" target="_blank" rel="noopener">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+        Kirim via WhatsApp Pengurus
+      </a>
+      <button type="button" class="btn-ghost" id="btnCopySurat">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Salin Teks Pengajuan
+      </button>
+    </form>
+
+    <div class="preview" id="suratPreview"><span class="ph">Pratinjau pesan WhatsApp</span><span id="suratPreviewText"></span></div>
+  </section>
+
+  <!-- ============ JADWAL ============ -->
+  <section class="page" id="page-jadwal">
+    <h2 class="sec">Jadwal Kegiatan</h2>
+    <p class="sec-sub">Giliran ronda dan agenda rutin warga.</p>
+
+    <div class="note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span><b>Jadwal contoh.</b> Nama petugas dan tanggal di bawah ini masih contoh dan bisa diganti sesuai jadwal asli RT.02/12.</span>
+    </div>
+
+    <h2 class="sec">Giliran Ronda Malam</h2>
+    <p class="sec-sub">Mulai pukul 22.00 WIB di pos ronda.</p>
+    <div class="ronda-grid" id="rondaGrid"></div>
+
+    <h2 class="sec">Agenda Rutin</h2>
+    <p class="sec-sub">Kerja bakti, posyandu, dan rapat warga.</p>
+    <div class="list" id="agendaList"></div>
+  </section>
+
+  <!-- ============ KONTAK ============ -->
+  <section class="page" id="page-kontak">
+    <h2 class="sec">Kontak Pengurus</h2>
+    <p class="sec-sub">Hubungi pengurus RT.02/12 langsung melalui WhatsApp.</p>
+
+    <div class="list" id="kontakList"></div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin:0 0 6px;font-size:15.5px">Keadaan Darurat</h3>
+      <p style="margin:0;color:var(--muted);font-size:13.5px;line-height:1.6">
+        Untuk keadaan darurat, hubungi ketua RT atau petugas ronda yang bertugas malam itu.
+        Nomor darurat nasional: <b style="color:var(--ink)">112</b>.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    Aplikasi Warga RT.02/12 Taman Kota Permai 2, Tangerang.<br/>
+    Saldo Kas RT &amp; Kas Parkir per akhir November 2026; Kas Musolah, Dansos, Tenda &amp; Prelek per Desember 2026. Data contoh akan diganti data asli oleh pengurus.
+  </footer>
+</main>
+
+<nav class="bottom" aria-label="Navigasi utama">
+  <div class="inner" id="bottomNav"></div>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= Data ================= */
+  var BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov"];
+  var BULAN_PANJANG = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November"];
+
+  var KAS = {
+    rt: {
+      label: "Kas RT", saldo: 3260390,
+      masuk:  [3292000,3308000,3945000,2856000,3080000,3054000,3266000,3278000,3166000,3242000,3110000],
+      keluar: [3805500,3349000,2932500,3119700,3072500,4205000,3051500,3757910,2940000,3030000,3232500]
+    },
+    parkir: {
+      label: "Kas Parkir", saldo: 2964050,
+      masuk:  [850000,400000,300000,600000,600000,700000,600000,700000,500000,700000,400000],
+      keluar: [770000,235000,0,0,0,3347500,948800,0,0,0,0]
+    }
+  };
+  /* Empat kas berikut diselaraskan dari Panel Admin RT 02 — catatan
+     Desember 2026 dari DHAYAT, semuanya pemasukan. */
+  KAS.musolah = { label: "Kas Musolah", saldo: 1200000,
+    bendahara: "Bendahara Musolah & Dansos: Bapak Yuli.",
+    transaksi: [{keterangan: "Hasil kotak musolah", bulan: "Desember 2026", masuk: 1200000, keluar: 0}] };
+  KAS.dansos = { label: "Kas Dansos", saldo: 300000,
+    bendahara: "Bendahara Musolah & Dansos: Bapak Yuli.",
+    transaksi: [{keterangan: "Dana sosial", bulan: "Desember 2026", masuk: 300000, keluar: 0}] };
+  KAS.tenda = { label: "Kas Tenda", saldo: 800000,
+    bendahara: "Bendahara tenda & prelek: Bapak Nurhasan.",
+    transaksi: [{keterangan: "Sewa tenda", bulan: "Desember 2026", masuk: 800000, keluar: 0}] };
+  KAS.prelek = { label: "Kas Prelek", saldo: 350000,
+    bendahara: "Bendahara tenda & prelek: Bapak Nurhasan.",
+    transaksi: [{keterangan: "Minggu ke 1", bulan: "Desember 2026", masuk: 350000, keluar: 0}] };
+  /* Gabungan: total saldo keenam kas. Grafik dan rincian per bulan tetap
+     gabungan Kas RT + Kas Parkir Januari–November 2026 (saldo gabungan
+     keduanya per akhir November Rp6.224.440). */
+  KAS.gabungan = {
+    label: "Total 6 Kas", labelBulanan: "Kas RT + Kas Parkir",
+    saldo: KAS.rt.saldo + KAS.parkir.saldo + KAS.musolah.saldo +
+           KAS.dansos.saldo + KAS.tenda.saldo + KAS.prelek.saldo,
+    masuk:  KAS.rt.masuk.map(function(v,i){ return v + KAS.parkir.masuk[i]; }),
+    keluar: KAS.rt.keluar.map(function(v,i){ return v + KAS.parkir.keluar[i]; })
+  };
+
+  /* 156 transaksi asli Kas RT (91) & Kas Parkir (65), Januari–November 2026,
+     dari laporan PDF RT.02/12 — sama dengan aplikasi Laporan Kas RT 02.
+     Format: [tanggal, kas (0=Kas RT, 1=Kas Parkir), jenis (1=masuk, -1=keluar),
+     jumlah, keterangan apa adanya dari laporan]. */
+  var SALDO_AWAL_2026 = [4159500, 1915350]; /* Kas RT, Kas Parkir per 1 Jan 2026 */
+  var TX_RT_PARKIR=[["2026-01-03",1,1,100000,"Bpk. Aditya A7 / Livina"],["2026-01-05",0,-1,300000,"Iuran sodetan Pos 2"],["2026-01-07",1,1,100000,"Bpk. Huda A7 / Yaris"],["2026-01-08",1,1,100000,"Bpk. Muntasyr A6/ Innova"],["2026-01-10",0,1,3192000,"Setoran humas RT.02"],["2026-01-11",0,-1,1904000,"Setor kas RW.12"],["2026-01-11",0,-1,168000,"Posyandu"],["2026-01-11",0,-1,448000,"Rukem"],["2026-01-12",1,1,200000,"Bpk. Andi A6"],["2026-01-17",0,-1,142500,"Musholla"],["2026-01-17",1,1,200000,"Bpk. Sardi A6 / Pickup"],["2026-01-18",0,-1,285000,"Dansos"],["2026-01-18",0,-1,408000,"Belanja material pagar"],["2026-01-18",0,1,100000,"Sumbangan dari Bpk. Sardi A6"],["2026-01-18",1,1,100000,"Bpk. Supri A7 / Taruna"],["2026-01-18",1,-1,500000,"Belanja material pagar"],["2026-01-20",0,-1,150000,"Buang sampah"],["2026-01-25",1,-1,270000,"Beli kawat las dll"],["2026-01-25",1,1,50000,"Jual besi"],["2026-02-05",1,1,100000,"Bpk. Muntasyr A6 / Innova"],["2026-02-05",1,1,100000,"Bpk. Andi.H A6/ Exora"],["2026-02-08",1,1,100000,"Bpk. Karsono A6 / HRV"],["2026-02-09",0,1,3308000,"Setoran humas RT.02"],["2026-02-10",0,-1,1904000,"Setoran kas RW.12"],["2026-02-10",0,-1,168000,"Posyandu"],["2026-02-10",0,-1,448000,"Rukem"],["2026-02-10",0,-1,145000,"Musholla"],["2026-02-10",0,-1,290000,"Dansos"],["2026-02-16",0,-1,180000,"Spanduk Ramadhan"],["2026-02-16",1,-1,235000,"Belanja matrial perbaikan talang"],["2026-02-20",1,1,100000,"Bpk. Sardi A6 / Pickup"],["2026-02-25",0,-1,214000,"Beli rokok untuk yang ukur udit"],["2026-03-02",1,1,100000,"Bpk. Supri A7/Taruna"],["2026-03-05",0,-1,1904000,"Setor kas RW. 10"],["2026-03-05",0,-1,168000,"Posyandu"],["2026-03-05",0,-1,448000,"Rukem"],["2026-03-05",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-03-06",1,1,100000,"Bpk. Andi.H A6/Exora"],["2026-03-10",0,1,3110000,"Setoran humas RT. 02"],["2026-03-14",0,1,835000,"Sisa dari THR dan Halbil"],["2026-03-15",0,-1,137500,"Musholla"],["2026-03-15",0,-1,275000,"Dansos"],["2026-04-02",0,1,2856000,"Setor humas RT.02"],["2026-04-05",1,1,100000,"Bpk. Karsono A5/HRV"],["2026-04-06",1,1,100000,"Bpk. Andi H A6/Exora"],["2026-04-08",1,1,100000,"Bpk. Hidayat A6/Sienta"],["2026-04-09",0,-1,1904000,"Setoran kas RW.12"],["2026-04-09",0,-1,168000,"Posyandu"],["2026-04-09",0,-1,448000,"Rukem"],["2026-04-20",0,-1,35000,"Beli gembok"],["2026-04-20",1,1,300000,"Bpk. Sardi A6/Mobilio"],["2026-04-25",0,-1,182200,"Beli tong sampah"],["2026-04-26",0,-1,127500,"Musholla"],["2026-04-26",0,-1,255000,"Dansos"],["2026-05-02",0,-1,1904000,"Setor kas RW.12"],["2026-05-02",0,-1,168000,"Posyandu"],["2026-05-02",0,-1,448000,"Rukem"],["2026-05-02",1,1,100000,"Bpk. Aditya A7 / Livina"],["2026-05-03",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-05-03",1,1,100000,"Bpk. Andi A6/Exora"],["2026-05-14",0,-1,140000,"Beli triplek melamin"],["2026-05-14",0,1,3080000,"Setoran humas RT. 02"],["2026-05-14",0,-1,137500,"Mushola"],["2026-05-14",0,-1,275000,"Dansos"],["2026-05-20",1,1,200000,"Bpk. Sardi A6 / Pickup mobilio"],["2026-05-24",1,1,100000,"Bpk. Firson A5 / Avanza"],["2026-06-02",1,1,100000,"Bpk. Andi. H A6/Exora"],["2026-06-04",1,1,100000,"Bpk. Edi A6/Avanza"],["2026-06-05",0,-1,1904000,"Setor kas RW.12"],["2026-06-05",0,-1,168000,"Posyandu"],["2026-06-05",0,-1,448000,"Rukem"],["2026-06-05",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-06-08",0,1,3054000,"Setoran humas RT.012"],["2026-06-08",1,-1,2000000,"Beli besi tiang kanopi"],["2026-06-08",1,-1,200000,"Ongkos kendaraan"],["2026-06-13",1,1,100000,"Bpk. Supri A7/Taruna"],["2026-06-14",1,1,100000,"Bpk. Karsono"],["2026-06-14",1,-1,436500,"Beli material dan konsumsi"],["2026-06-15",0,-1,100000,"1 Muhamaram 1448"],["2026-06-20",1,1,200000,"Bpk. Sardi A6 / Mobilio Pickup"],["2026-06-21",0,-1,270000,"Dansos"],["2026-06-21",0,-1,135000,"Musholla"],["2026-06-21",0,-1,1000000,"Pertemuan dewan"],["2026-06-21",0,-1,180000,"Biaya spanduk / banner"],["2026-06-21",1,-1,301000,"Konsumsi makan dll"],["2026-06-21",1,-1,300000,"Beli material siku"],["2026-06-21",1,-1,110000,"Beli thiner roll"],["2026-07-04",0,-1,1904000,"Setor kas RW 12"],["2026-07-04",0,-1,168000,"Posyandu"],["2026-07-04",0,-1,448000,"Rukem"],["2026-07-07",1,1,100000,"Bpk.Muntasyr A6 / Innova"],["2026-07-07",1,1,100000,"Bpk. Andi.H A6/Exora"],["2026-07-13",0,1,3166000,"Setoran Humas RT. 02"],["2026-07-13",1,-1,850000,"Beli spandex plus ongkir"],["2026-07-14",1,1,100000,"Bpk. Edi A6 / Avanza"],["2026-07-19",0,-1,140000,"Musholla"],["2026-07-19",0,-1,280000,"Dansos"],["2026-07-19",0,1,100000,"Sumbangan Bpk. Sardi A6"],["2026-07-19",0,-1,111500,"Konsumsi makanan + kue rokok"],["2026-07-19",1,1,100000,"Bpk. Supri A7 / Taruna"],["2026-07-20",1,1,200000,"Bpk. Sardi A6 / Mobilio Pickup"],["2026-07-20",1,-1,98800,"Beli kemoceng 5 pcs"],["2026-08-02",0,-1,1904000,"Setor kas RW.12"],["2026-08-02",0,-1,168000,"Posyandu"],["2026-08-02",0,-1,448000,"Rukem"],["2026-08-02",0,-1,105000,"Beli bambu 5 batang + ongkir"],["2026-08-02",0,-1,168080,"Beli umbul2 20 pcs"],["2026-08-02",1,1,100000,"Bpk. Karsono A5/HRV"],["2026-08-03",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-08-03",1,1,100000,"Bpk. Andi.H A6/Exora"],["2026-08-03",1,1,100000,"Bpk. Supriatin A7/Taruna"],["2026-08-08",0,-1,77830,"Banner 3 pcs"],["2026-08-08",0,-1,106000,"Nasi 7 bungkus"],["2026-08-08",0,-1,16000,"Air minum 1 dus"],["2026-08-14",0,-1,145000,"Musholla"],["2026-08-14",0,-1,290000,"Dansos"],["2026-08-15",0,1,3278000,"Setoran humas RT. 02"],["2026-08-15",0,-1,250000,"Iuran 17 Agustus 2026"],["2026-08-21",1,1,200000,"Bpk. Sardi A6/Mobilio Pikcup"],["2026-08-21",1,1,100000,"Bpk. Edi Iswandi A6/Avanza"],["2026-08-30",0,-1,80000,"Beli tong sampah 1 pcs"],["2026-09-02",1,1,100000,"Bpk. Sahroni A7/Avanza"],["2026-09-03",1,1,100000,"Bpk. Andi. H A6/Exora"],["2026-09-05",1,1,100000,"Bpk. Muntasyr A6 / Innova"],["2026-09-10",0,-1,1904000,"Setor kas RW.12"],["2026-09-10",0,-1,168000,"Posyandu"],["2026-09-10",0,-1,448000,"Rukem"],["2026-09-13",0,1,3166000,"Setoran humas RT.02"],["2026-09-20",0,-1,140000,"Musholla"],["2026-09-20",0,-1,280000,"Dansos"],["2026-09-21",1,1,200000,"Bpk. Sardi A6 / Mobilio pickup"],["2026-10-03",1,1,100000,"Bpk. Andi. H A6/Exora"],["2026-10-03",1,1,100000,"Bpk. Supri A7/Taruna"],["2026-10-06",1,1,100000,"Bpk. Edi A6/Avanza"],["2026-10-07",1,1,100000,"Bpk. Muntasyr A6/Innova"],["2026-10-10",0,-1,1904000,"Setor kas RW.12"],["2026-10-10",0,-1,168000,"Posyandu"],["2026-10-10",0,-1,448000,"Rukem"],["2026-10-13",1,1,100000,"Bpk. Karsono A5/HRV"],["2026-10-18",0,1,2942000,"Setoran humas RT.02"],["2026-10-19",0,-1,130000,"Musholla"],["2026-10-19",0,-1,260000,"Dansos"],["2026-10-20",0,1,300000,"Sewa aula rapat RW.12"],["2026-10-21",1,1,200000,"Bpk. Sardi A6/Mobilio pickup"],["2026-10-31",0,-1,120000,"Cetak spanduk 2 pcs"],["2026-11-01",1,1,100000,"Bpk. Frits A7"],["2026-11-02",0,-1,1904000,"Setor kas RW.12"],["2026-11-02",0,-1,168000,"Posyandu"],["2026-11-02",0,-1,448000,"Rukem"],["2026-11-04",1,1,100000,"Bpk. Muntasyir A6 / Innova"],["2026-11-04",1,1,100000,"Bpk. Andi. H A6/Exora"],["2026-11-07",1,1,100000,"Bpk. Supriatin A7/Taruna"],["2026-11-08",0,-1,300000,"Biaya konsumsi temu warga RT. 02"],["2026-11-10",0,1,3110000,"Setoran humas"],["2026-11-15",0,-1,137500,"Musholla"],["2026-11-15",0,-1,275000,"Dansos"]];
+
+  /* Daftar warga asli RT.02/12 — [no urut, nama suami/istri, blok, no rumah].
+     Status iuran semua rumah: belum ada keterangan. */
+  var WARGA = [
+    [1, "Murtasim / Lustia", "A5", "2"], [2, "Nurhasan / Aan Antiyah", "A5", "2A"],
+    [3, "Muhamad Pierson / Sutirah", "A5", "6"], [4, "Kusmiyanti / Yopy Arista Kuding", "A5", "8"],
+    [5, "Karsono / Sumarsih", "A5", "10"], [6, "Gito / Rohmatun", "A5", "12"],
+    [7, "Eman Sulaeman / Elis Sukanah", "A5", "14A"], [8, "", "A5", "14B"],
+    [9, "Teni Arianto / Umiyati", "A6", "1"], [10, "Dimas Renaldi / Shanti Ayulestari", "A6", "3A"],
+    [11, "Andilada SH / Lutifia", "A6", "5"], [12, "Mujiati / M. Panji", "A6", "7"],
+    [13, "Suhardi Darta Wiyana / Suratmi", "A6", "9"], [14, "Kastur / Karsumi", "A6", "11"],
+    [15, "Ana Maryana", "A6", "13"], [16, "Suradi / Waras Sayekti", "A6", "15"],
+    [17, "Arief Widyatmiko / Risna Ariyani", "A6", "17A"], [18, "Taufik / Misnah", "A6", "19"],
+    [19, "Marsidik / Dahliya", "A6", "21"], [20, "Ade Irawati", "A6", "23"],
+    [21, "Suyono / Yani Sugianti", "A6", "25"], [22, "Yulianto / Hartini", "A6", "27"],
+    [23, "Edi Iswandi / Hajariah, S.Pd", "A6", "29"], [24, "Asih Prasetyo / Melda", "A6", "31"],
+    [25, "Aan Sucipto / Linda Srimulyanti", "A6", "2"], [26, "Sardi / Martini Martasan", "A6", "2A"],
+    [27, "Ade Kamal", "A6", "6"], [28, "Sunarto / Ratminah", "A6", "8"],
+    [29, "Lo Djit Min / Iin", "A6", "10"], [30, "Sutrisno / Jumini", "A6", "12"],
+    [31, "Charles Simanjuntak / Feri Julinda Sianturi", "A6", "14"], [32, "Asep Budi Cahya Permadi / Susanti", "A6", "16"],
+    [33, "Hidayat Tullah / Ida Rohanah", "A6", "18"], [34, "Robiarsih / Silvia Ardiasih", "A6", "20"],
+    [35, "Muntasyir / Hernawati", "A6", "22"], [36, "Pujiono / Dwi Nuryani", "A6", "24"],
+    [37, "", "A6", "26"], [38, "Khairudin / Siti Khofifah", "A6", "28"],
+    [39, "Andi Hermawan / Rofiaini Achmad", "A6", "30"], [40, "Fajar / Yeni Fitriana", "A6", "32"],
+    [41, "", "A7", "1A"], [42, "", "A7", "1B"],
+    [43, "Darsono / Satini", "A7", "3"], [44, "Rudi Zaenal / Darsinah", "A7", "5"],
+    [45, "Akhmad Sunarto / Dede Erna Nurvanti", "A7", "7"], [46, "Agung / Rinda", "A7", "9"],
+    [47, "Fritz M Adoe / Ra Devita Apriani", "A7", "11"], [48, "Priyatin / Sri Sumiati", "A7", "13"],
+    [49, "Andri Triyono / Eni", "A7", "15"], [50, "Darojat / Agus Maryani", "A7", "17"],
+    [51, "Syahroni / Khotmaria Sidabutar", "A7", "19"], [52, "Arif Mustopa / Tuti Nun Aini", "A7", "21"],
+    [53, "Ranu Umbara / Potri Sandia Tela", "A7", "23"], [54, "Sri Yono / Kurniati", "A7", "25"],
+    [55, "Turmudzi / Pipin Musripah", "A7", "29"], [56, "Dimas Prasetyo / Suratmi", "A7", "02"],
+    [57, "Surono / Sumarsih", "A7", "2A"], [58, "Hisarma Nelson Situmorang / Rama Huta H", "A7", "10"],
+    [59, "Arlea", "A7", "06"], [60, "Sutarjo / Rosmaladewi", "A7", "08"],
+    [61, "Tari", "A7", "12"], [62, "Agus Haryanto / Yanti Astuti", "A7", "14"],
+    [63, "Muhamad Nurul Huda / Rhoro Aryawangsa", "A7", "16"], [64, "Eni Sasmiatin", "A7", "18"],
+    [65, "Arul / Sunarsih", "A7", "20"], [66, "Armin Susanto / Muhaya", "A7", "22"],
+    [67, "Daspin / Kartini", "A7", "24"], [68, "", "A7", "26"],
+    [69, "Komarudin / Siti Wadiah", "A7", "27"], [70, "Aditiya Novandra / Wulan Octa", "A7", "30B"]
+  ];
+
+  var RONDA_CONTOH = [
+    ["Senin","Petugas Contoh 1, Petugas Contoh 2"],
+    ["Selasa","Petugas Contoh 3, Petugas Contoh 4"],
+    ["Rabu","Petugas Contoh 5, Petugas Contoh 6"],
+    ["Kamis","Petugas Contoh 7, Petugas Contoh 8"],
+    ["Jumat","Petugas Contoh 9, Petugas Contoh 10"],
+    ["Sabtu","Petugas Contoh 11, Petugas Contoh 12"],
+    ["Minggu","Petugas Contoh 13, Petugas Contoh 14"]
+  ];
+
+  var AGENDA_CONTOH = [
+    {d:"27",m:"Des",judul:"Kerja Bakti Lingkungan",waktu:"Minggu, 27 Desember 2026, 07.00 WIB",
+     desc:"Membersihkan saluran air dan area taman. Warga dimohon membawa peralatan masing-masing."},
+    {d:"04",m:"Jan",judul:"Posyandu Balita & Lansia",waktu:"Senin, 4 Januari 2027, 09.00 WIB",
+     desc:"Penimbangan balita, imunisasi, dan pemeriksaan kesehatan lansia di balai warga."},
+    {d:"09",m:"Jan",judul:"Rapat Warga Bulanan",waktu:"Sabtu, 9 Januari 2027, 19.30 WIB",
+     desc:"Pembahasan laporan kas, iuran, dan rencana kegiatan bulan berikutnya."}
+  ];
+
+  /* Data asli pengurus RT.02/12 — diselaraskan dari Panel Admin RT 02 */
+  var NOMOR_WA_SEKRETARIS = "6283167851837"; /* GHINA AYUDYA ZARANI — tujuan pengajuan surat */
+  var PENGURUS = [
+    {jabatan:"Ketua RT", nama:"BAPAK DAROJAT", nomor:"6285282019566", tampil:"0852-8201-9566"},
+    {jabatan:"Sekretaris", nama:"GHINA AYUDYA ZARANI", nomor:"6283167851837", tampil:"0831-6785-1837"},
+    {jabatan:"Bendahara & Kas Parkir", nama:"HIDAYAT", nomor:"6287882418024", tampil:"0878-8241-8024"},
+    {jabatan:"PENASEHAT 1", nama:"BAPAK EDI ISWANDI", nomor:"6281373281848", tampil:"0813-7328-1848"},
+    {jabatan:"PENASEHAT 2", nama:"BAPAK DASPIN", nomor:"6283829975554", tampil:"0838-2997-5554"},
+    {jabatan:"PENASEHAT 3", nama:"BAPAK SUNARTO", nomor:"6281297144070", tampil:"0812-9714-4070"},
+    {jabatan:"PENASEHAT KEAGAMAAN 1", nama:"BAPAK MURTASIM", nomor:"6285695381932", tampil:"0856-9538-1932"},
+    {jabatan:"PENASEHAT KEAGAMAAN 2", nama:"BAPAK EMAN S", nomor:"6281298407794", tampil:"0812-9840-7794"},
+    {jabatan:"DKM MUSOLAH AL HIKMAH", nama:"BAPAK TAUFIK", nomor:"6281285513459", tampil:"0812-8551-3459"},
+    {jabatan:"BENDAHARA MUSOLAH & DANSOS", nama:"BAPAK YULI", nomor:"6282110307433", tampil:"0821-1030-7433"},
+    {jabatan:"Bendahara tenda & prelek", nama:"BAPAK NURHASAN", nomor:"62895412740194", tampil:"0895-4127-40194"},
+    {jabatan:"Humas 1", nama:"BAPAK DARSONO", nomor:"6281371313285", tampil:"0813-7131-3285"},
+    {jabatan:"HUMAS 2", nama:"BAPAK ARIEF", nomor:"6289527227924", tampil:"0895-2722-7924"}
+  ];
+
+  /* ================= Util ================= */
+  function rp(n){
+    var sign = n < 0 ? "-" : "";
+    return sign + "Rp" + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  function angka(n){
+    var sign = n < 0 ? "-" : "";
+    return sign + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  function el(id){ return document.getElementById(id); }
+  var toastTimer = null;
+  function toast(msg){
+    var t = el("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+
+  /* ================= Navigasi ================= */
+  var ICONS = {
+    beranda:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+    kas:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+    iuran:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg>',
+    surat:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8L19 7.5V21a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 21Z"/><path d="M14 2.5v5h5M9 13h6M9 17h6"/></svg>',
+    jadwal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    kontak:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg>'
+  };
+  var MENUS = [
+    {id:"beranda", label:"Beranda"},
+    {id:"kas", label:"Laporan Kas"},
+    {id:"iuran", label:"Iuran Warga"},
+    {id:"surat", label:"Pengajuan Surat"},
+    {id:"jadwal", label:"Jadwal"},
+    {id:"kontak", label:"Kontak Pengurus"}
+  ];
+  var NAV_LABEL = {beranda:"Beranda",kas:"Kas",iuran:"Iuran",surat:"Surat",jadwal:"Jadwal",kontak:"Kontak"};
+
+  var nav = el("bottomNav");
+  MENUS.forEach(function(m){
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.page = m.id;
+    b.setAttribute("aria-label", m.label);
+    b.innerHTML = '<span class="ic">' + ICONS[m.id] + '</span><span>' + NAV_LABEL[m.id] + '</span>';
+    b.addEventListener("click", function(){ showPage(m.id); });
+    nav.appendChild(b);
+  });
+
+  var grid = el("menuGrid");
+  MENUS.slice(1).forEach(function(m){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "menu-btn";
+    b.innerHTML = '<span class="ic">' + ICONS[m.id] + '</span><span>' + m.label + '</span>';
+    b.addEventListener("click", function(){ showPage(m.id); });
+    grid.appendChild(b);
+  });
+
+  function showPage(id){
+    MENUS.forEach(function(m){
+      el("page-" + m.id).classList.toggle("active", m.id === id);
+    });
+    Array.prototype.forEach.call(nav.children, function(b){
+      b.classList.toggle("on", b.dataset.page === id);
+    });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  showPage("beranda");
+
+  /* ================= Agenda ================= */
+  function agendaHTML(a){
+    return '<article class="item agenda-item">' +
+      '<div class="date-box"><div class="d">' + a.d + '</div><div class="m">' + a.m + '</div></div>' +
+      '<div><div class="top"><span class="tag">Contoh</span><span class="when">' + a.waktu + '</span></div>' +
+      '<h3>' + a.judul + '</h3><p>' + a.desc + '</p></div></article>';
+  }
+  el("agendaHome").innerHTML = AGENDA_CONTOH.map(agendaHTML).join("");
+  el("agendaList").innerHTML = AGENDA_CONTOH.map(agendaHTML).join("");
+  el("rondaGrid").innerHTML = RONDA_CONTOH.map(function(r){
+    return '<div class="ronda"><div class="hari">' + r[0] + '</div><div class="petugas">' + r[1] + '</div></div>';
+  }).join("");
+
+  /* ================= Laporan Kas ================= */
+  var kasAktif = "rt", bulanAktif = 10; /* November */
+
+  function renderKasTransaksi(k){
+    var totMasuk = k.transaksi.reduce(function(a,t){ return a + t.masuk; }, 0);
+    var totKeluar = k.transaksi.reduce(function(a,t){ return a + t.keluar; }, 0);
+    var selisih = totMasuk - totKeluar;
+    el("kasSecSub").textContent = k.label + " RT.02/12 — catatan Desember 2026. " + k.bendahara;
+    el("kasSaldoJudul").textContent = "Saldo Akhir Des 2026";
+    el("kasSaldo").textContent = rp(k.saldo);
+    el("kasSaldoLabel").textContent = k.label;
+    el("kasSelisihJudul").textContent = "Selisih Des 2026";
+    var selEl = el("kasSelisih");
+    selEl.textContent = (selisih >= 0 ? "+" : "") + rp(selisih);
+    selEl.className = "v " + (selisih >= 0 ? "in" : "out");
+    el("kasSelisihSub").textContent = "Pemasukan dikurangi pengeluaran";
+    el("kasMasuk").textContent = rp(totMasuk);
+    el("kasMasukSub").textContent = "Desember 2026";
+    el("kasKeluar").textContent = rp(totKeluar);
+    el("kasKeluarSub").textContent = "Desember 2026";
+    el("kasChartCard").hidden = true;
+    el("kasRincianTotal").hidden = true;
+    el("kasBulanan").hidden = true;
+  }
+
+  function renderKas(){
+    var k = KAS[kasAktif];
+    if (k.transaksi){ renderKasTransaksi(k); return; }
+    var gabungan = kasAktif === "gabungan";
+    el("kasSecSub").textContent = gabungan
+      ? "Total saldo keenam kas RT.02/12 sebesar " + rp(k.saldo) + ". Grafik dan rincian per bulan di bawah ini adalah gabungan Kas RT + Kas Parkir Januari–November 2026."
+      : "Pemasukan dan pengeluaran Januari–November 2026. Warga dapat melihat laporan ini kapan saja; data hanya diubah oleh bendahara.";
+    el("kasSaldoJudul").textContent = gabungan ? "Total Saldo 6 Kas" : "Saldo Akhir Nov 2026";
+    el("kasSelisihJudul").textContent = "Selisih Jan–Nov";
+    el("kasSelisihSub").textContent = gabungan
+      ? "Kas RT + Kas Parkir saja" : "Pemasukan dikurangi pengeluaran";
+    el("kasMasukSub").textContent = gabungan
+      ? "Kas RT + Kas Parkir, Jan–Nov 2026" : "Januari–November 2026";
+    el("kasKeluarSub").textContent = gabungan
+      ? "Kas RT + Kas Parkir, Jan–Nov 2026" : "Januari–November 2026";
+    el("kasChartCard").hidden = false;
+    el("kasBulanan").hidden = false;
+    el("kasRincianTotal").hidden = !gabungan;
+    el("kasRincianJudul").textContent = "Rincian per Bulan";
+    el("kasRincianSub").textContent = gabungan
+      ? "Gabungan Kas RT + Kas Parkir. Angka dalam rupiah." : "Angka dalam rupiah.";
+    el("kasTableHead").innerHTML =
+      '<tr><th>Bulan</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Selisih</th></tr>';
+    var totMasuk = k.masuk.reduce(function(a,b){return a+b;},0);
+    var totKeluar = k.keluar.reduce(function(a,b){return a+b;},0);
+    var selisih = totMasuk - totKeluar;
+
+    el("kasSaldo").textContent = rp(k.saldo);
+    el("kasSaldoLabel").textContent = k.label;
+    var selEl = el("kasSelisih");
+    selEl.textContent = (selisih >= 0 ? "+" : "") + rp(selisih);
+    selEl.className = "v " + (selisih >= 0 ? "in" : "out");
+    el("kasMasuk").textContent = rp(totMasuk);
+    el("kasKeluar").textContent = rp(totKeluar);
+
+    var max = Math.max.apply(null, k.masuk.concat(k.keluar));
+    var chart = el("chart");
+    chart.innerHTML = "";
+    BULAN.forEach(function(bln, i){
+      var g = document.createElement("button");
+      g.type = "button";
+      g.className = "bar-group" + (i === bulanAktif ? " sel" : "");
+      g.setAttribute("aria-label", BULAN_PANJANG[i] + ": masuk " + rp(k.masuk[i]) + ", keluar " + rp(k.keluar[i]));
+      var hIn = Math.max(2, Math.round(k.masuk[i] / max * 138));
+      var hOut = k.keluar[i] === 0 ? 2 : Math.max(2, Math.round(k.keluar[i] / max * 138));
+      g.innerHTML = '<span class="bars"><span class="bar in" style="height:' + hIn + 'px"></span>' +
+                    '<span class="bar out" style="height:' + hOut + 'px"></span></span>' +
+                    '<span class="ml">' + bln + '</span>';
+      g.addEventListener("click", function(){ bulanAktif = i; renderKas(); });
+      chart.appendChild(g);
+    });
+
+    var i = bulanAktif, d = k.masuk[i] - k.keluar[i];
+    el("monthDetail").innerHTML =
+      '<h3>' + BULAN_PANJANG[i] + ' 2026 — ' + (k.labelBulanan || k.label) + '</h3>' +
+      '<div class="row"><span>Pemasukan</span><b class="in">' + rp(k.masuk[i]) + '</b></div>' +
+      '<div class="row"><span>Pengeluaran</span><b class="out">' + rp(k.keluar[i]) + '</b></div>' +
+      '<div class="row"><span>Selisih bulan ini</span><b class="' + (d >= 0 ? "in" : "out") + '">' +
+        (d >= 0 ? "+" : "") + rp(d) + '</b></div>';
+
+    el("kasTable").innerHTML = BULAN.map(function(bln, j){
+      var dd = k.masuk[j] - k.keluar[j];
+      return '<tr><td><b>' + BULAN_PANJANG[j] + '</b></td>' +
+        '<td class="num">' + angka(k.masuk[j]) + '</td>' +
+        '<td class="num">' + angka(k.keluar[j]) + '</td>' +
+        '<td class="num ' + (dd >= 0 ? "pos" : "neg") + '">' + (dd >= 0 ? "+" : "") + angka(dd) + '</td></tr>';
+    }).join("") +
+      '<tr><td><b>Total Jan–Nov</b></td><td class="num"><b>' + angka(totMasuk) + '</b></td>' +
+      '<td class="num"><b>' + angka(totKeluar) + '</b></td>' +
+      '<td class="num ' + (selisih >= 0 ? "pos" : "neg") + '"><b>' + (selisih >= 0 ? "+" : "") + angka(selisih) + '</b></td></tr>';
+  }
+
+
+  /* ================= Daftar Transaksi ================= */
+  var BULAN12 = BULAN_PANJANG.concat(["Desember"]);
+  var BULAN12_SINGKAT = BULAN.concat(["Des"]);
+  /* Saldo berjalan per kas + saldo berjalan gabungan Kas RT & Kas Parkir */
+  var TX_SEMUA = (function(){
+    var bal = SALDO_AWAL_2026.slice();
+    var balGab = bal[0] + bal[1];
+    return TX_RT_PARKIR.map(function(t){
+      bal[t[1]] += t[2] * t[3];
+      balGab += t[2] * t[3];
+      return { tanggal: t[0], kas: t[1], jenis: t[2], jumlah: t[3],
+               keterangan: t[4], saldo: bal[t[1]], saldoGabungan: balGab };
+    });
+  })();
+  var TX_KAS_LAIN = ["musolah","dansos","tenda","prelek"].map(function(key){
+    var t = KAS[key].transaksi[0];
+    return { key: key, label: KAS[key].label, keterangan: t.keterangan,
+             jenis: t.masuk > 0 ? 1 : -1, jumlah: t.masuk > 0 ? t.masuk : t.keluar };
+  });
+
+  function txBarisUntuk(key){
+    if (key === "rt" || key === "parkir"){
+      var fund = key === "rt" ? 0 : 1;
+      return TX_SEMUA.filter(function(t){ return t.kas === fund; }).map(function(t){
+        return { bulanKey: t.tanggal.slice(0,7), hari: +t.tanggal.slice(8,10),
+                 bulanIdx: +t.tanggal.slice(5,7) - 1, keterangan: t.keterangan,
+                 jenis: t.jenis, jumlah: t.jumlah, saldo: t.saldo, kasLabel: null };
+      });
+    }
+    if (key === "gabungan"){
+      var rows = TX_SEMUA.map(function(t){
+        return { bulanKey: t.tanggal.slice(0,7), hari: +t.tanggal.slice(8,10),
+                 bulanIdx: +t.tanggal.slice(5,7) - 1, keterangan: t.keterangan,
+                 jenis: t.jenis, jumlah: t.jumlah, saldo: t.saldoGabungan,
+                 kasLabel: t.kas === 0 ? "Kas RT" : "Kas Parkir" };
+      });
+      var saldoGab = rows.length ? rows[rows.length-1].saldo : 0;
+      TX_KAS_LAIN.forEach(function(t){
+        saldoGab += t.jenis * t.jumlah;
+        rows.push({ bulanKey: "2026-12", hari: null, bulanIdx: 11,
+                    keterangan: t.keterangan, jenis: t.jenis, jumlah: t.jumlah,
+                    saldo: saldoGab, kasLabel: t.label });
+      });
+      return rows;
+    }
+    var lain = TX_KAS_LAIN.filter(function(t){ return t.key === key; })[0];
+    return [{ bulanKey: "2026-12", hari: null, bulanIdx: 11,
+              keterangan: lain.keterangan, jenis: lain.jenis,
+              jumlah: lain.jumlah, saldo: lain.jenis * lain.jumlah, kasLabel: null }];
+  }
+
+  var txFilter = { q: "", bulan: "semua", jenis: 0 };
+  var txKasTerakhir = null;
+
+  function escTx(t){
+    return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function renderTx(){
+    var key = kasAktif;
+    var semua = txBarisUntuk(key);
+    var k = KAS[key];
+
+    el("txJudul").textContent = "Daftar Transaksi " +
+      (key === "gabungan" ? "Semua Kas" : k.label);
+    if (key === "rt" || key === "parkir"){
+      el("txSub").textContent = semua.length + " transaksi asli " + k.label +
+        " Januari–November 2026 dari laporan RT.02/12. Keterangan ditulis apa adanya dari laporan. " +
+        "Saldo berjalan adalah saldo " + k.label + " setelah transaksi itu, dimulai dari saldo awal " +
+        "1 Januari 2026 sebesar " + rp(SALDO_AWAL_2026[key === "rt" ? 0 : 1]) + ".";
+    } else if (key === "gabungan"){
+      el("txSub").textContent = semua.length + " transaksi: 156 transaksi Kas RT & Kas Parkir " +
+        "Januari–November 2026 ditambah 4 transaksi Kas Musolah, Dansos, Tenda, dan Prelek " +
+        "Desember 2026. Saldo berjalan adalah total saldo kas yang sudah tercatat setelah transaksi itu.";
+    } else {
+      el("txSub").textContent = "1 transaksi " + k.label + " Desember 2026. " + k.bendahara;
+    }
+
+    if (txKasTerakhir !== key){
+      txKasTerakhir = key;
+      txFilter = { q: "", bulan: "semua", jenis: 0 };
+      el("txSearch").value = "";
+      Array.prototype.forEach.call(el("txJenis").children, function(b){
+        b.classList.toggle("on", b.dataset.j === "0");
+      });
+      var bulanAda = [];
+      semua.forEach(function(r){
+        if (bulanAda.indexOf(r.bulanKey) < 0) bulanAda.push(r.bulanKey);
+      });
+      bulanAda.sort();
+      el("txBulan").innerHTML = '<option value="semua">Semua bulan</option>' +
+        bulanAda.map(function(bk){
+          return '<option value="' + bk + '">' + BULAN12[+bk.slice(5,7)-1] + ' 2026</option>';
+        }).join("");
+      el("txBulan").value = "semua";
+    }
+
+    var q = txFilter.q;
+    var rows = semua.filter(function(r){
+      if (txFilter.bulan !== "semua" && r.bulanKey !== txFilter.bulan) return false;
+      if (txFilter.jenis !== 0 && r.jenis !== txFilter.jenis) return false;
+      if (q && r.keterangan.toLowerCase().indexOf(q) < 0 &&
+          !(r.kasLabel && r.kasLabel.toLowerCase().indexOf(q) >= 0)) return false;
+      return true;
+    });
+    /* Terbaru di atas */
+    rows = rows.slice().reverse();
+
+    var totMasuk = 0, totKeluar = 0;
+    rows.forEach(function(r){ if (r.jenis > 0) totMasuk += r.jumlah; else totKeluar += r.jumlah; });
+    var selisih = totMasuk - totKeluar;
+    el("txSummary").innerHTML = "<b>" + rows.length + "</b> transaksi &middot; Masuk <b class=\"pos\">" +
+      rp(totMasuk) + "</b> &middot; Keluar <b class=\"neg\">" + rp(totKeluar) +
+      "</b> &middot; Selisih <b>" + (selisih >= 0 ? "+" : "") + rp(selisih) + "</b>";
+
+    if (!rows.length){
+      el("txList").innerHTML = '<div class="card empty">Tidak ada transaksi yang cocok dengan pencarian atau saringan ini.</div>';
+      return;
+    }
+    var html = "", cur = "";
+    rows.forEach(function(r){
+      if (r.bulanKey !== cur){
+        if (cur) html += "</div>";
+        cur = r.bulanKey;
+        html += '<div class="tx-month">' + BULAN12[r.bulanIdx] + ' 2026</div><div class="list">';
+      }
+      html += '<article class="tx-item">' +
+        '<div class="tx-date"><div class="d">' + (r.hari === null ? "–" : r.hari) + '</div>' +
+        '<div class="m">' + BULAN12_SINGKAT[r.bulanIdx] + ' 2026</div></div>' +
+        '<div class="tx-main"><div class="tx-desc">' + escTx(r.keterangan) + '</div>' +
+        (r.kasLabel ? '<span class="tx-badge">' + escTx(r.kasLabel) + '</span>' : '') + '</div>' +
+        '<div class="tx-amt"><div class="jml ' + (r.jenis > 0 ? "in" : "out") + '">' +
+        (r.jenis > 0 ? "+" : "−") + rp(r.jumlah) + '</div>' +
+        '<div class="saldo">Saldo ' + rp(r.saldo) + '</div></div></article>';
+    });
+    html += "</div>";
+    el("txList").innerHTML = html;
+  }
+
+  el("txSearch").addEventListener("input", function(){
+    txFilter.q = this.value.trim().toLowerCase();
+    renderTx();
+  });
+  el("txBulan").addEventListener("change", function(){
+    txFilter.bulan = this.value;
+    renderTx();
+  });
+  Array.prototype.forEach.call(el("txJenis").children, function(b){
+    b.addEventListener("click", function(){
+      txFilter.jenis = +b.dataset.j;
+      Array.prototype.forEach.call(el("txJenis").children, function(x){
+        x.classList.toggle("on", x === b);
+      });
+      renderTx();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(b){
+    b.addEventListener("click", function(){
+      kasAktif = b.dataset.kas;
+      Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(x){
+        x.classList.toggle("on", x === b);
+      });
+      renderKas();
+      renderTx();
+    });
+  });
+  renderKas();
+  renderTx();
+
+  /* ================= Iuran ================= */
+  var filterIuran = "semua";
+  function escIuran(t){
+    return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function inisialWarga(nama){
+    if (!nama) return "?";
+    var bagian = nama.split("/").map(function(x){ return x.trim(); }).filter(Boolean);
+    if (bagian.length > 1) return (bagian[0][0] + bagian[1][0]).toUpperCase();
+    var kata = bagian[0].split(/\s+/);
+    return (kata[0][0] + (kata[1] ? kata[1][0] : "")).toUpperCase();
+  }
+  function renderIuran(){
+    var q = el("iuranSearch").value.trim().toLowerCase().replace(/\s+/g, " ");
+    var rows = WARGA.filter(function(w){
+      var nama = w[1], blok = w[2], noRumah = w[3];
+      if (filterIuran !== "semua" && blok !== filterIuran) return false;
+      if (!q) return true;
+      var tampil = nama || "Belum ada nama";
+      var alamat = "Blok " + blok + " No. " + noRumah;
+      var hay = (tampil + " " + alamat + " " + blok + " " + noRumah + " " +
+                 blok + "/" + noRumah + " " + blok + noRumah).toLowerCase();
+      return q.split(" ").every(function(kata){ return hay.indexOf(kata) !== -1; });
+    });
+    el("iuranCount").textContent = "Menampilkan " + rows.length + " dari " + WARGA.length + " rumah";
+    el("iuranList").innerHTML = rows.length ? rows.map(function(w){
+      var nama = w[1], blok = w[2], noRumah = w[3];
+      var tampil = nama || "Belum ada nama";
+      return '<div class="warga"><div class="avatar">' + escIuran(inisialWarga(nama)) + '</div>' +
+        '<div class="info"><div class="nm' + (nama ? "" : " kosong") + '">' + escIuran(tampil) + '</div>' +
+        '<div class="bl">Blok ' + escIuran(blok) + ' No. ' + escIuran(noRumah) + '</div></div>' +
+        '<span class="status unknown">Belum ada keterangan</span></div>';
+    }).join("") : '<div class="empty">Tidak ada warga yang cocok dengan pencarian.</div>';
+  }
+  el("iuranSearch").addEventListener("input", renderIuran);
+  Array.prototype.forEach.call(el("iuranChips").children, function(c){
+    c.addEventListener("click", function(){
+      filterIuran = c.dataset.f;
+      Array.prototype.forEach.call(el("iuranChips").children, function(x){
+        x.classList.toggle("on", x === c);
+      });
+      renderIuran();
+    });
+  });
+  renderIuran();
+
+  /* ================= Pengajuan Surat ================= */
+  function pesanSurat(){
+    var nama = el("inNama").value.trim() || "(nama belum diisi)";
+    var alamat = el("inAlamat").value.trim();
+    var jenis = el("inJenis").value;
+    var keperluan = el("inKeperluan").value.trim() || "(keperluan belum diisi)";
+    var hp = el("inHp").value.trim() || "(nomor HP belum diisi)";
+    var lines = [
+      "Assalamu'alaikum, Bapak/Ibu Pengurus RT.02/12 Taman Kota Permai 2.",
+      "",
+      "Saya mengajukan permohonan surat dengan data berikut:",
+      "Nama: " + nama
+    ];
+    if (alamat) lines.push("Alamat: " + alamat);
+    lines.push("Jenis surat: " + jenis);
+    lines.push("Keperluan: " + keperluan);
+    lines.push("Nomor HP: " + hp);
+    lines.push("");
+    lines.push("Mohon dibantu prosesnya. Terima kasih.");
+    return lines.join("\n");
+  }
+  function refreshSurat(){
+    var pesan = pesanSurat();
+    el("suratPreviewText").textContent = pesan;
+    el("btnWaSurat").href = "https://wa.me/" + NOMOR_WA_SEKRETARIS + "?text=" + encodeURIComponent(pesan);
+  }
+  ["inNama","inAlamat","inJenis","inKeperluan","inHp"].forEach(function(id){
+    el(id).addEventListener("input", refreshSurat);
+    el(id).addEventListener("change", refreshSurat);
+  });
+  refreshSurat();
+
+  function validasiSurat(){
+    var ok = true;
+    [["f-nama","inNama"],["f-keperluan","inKeperluan"],["f-hp","inHp"]].forEach(function(pair){
+      var kosong = !el(pair[1]).value.trim();
+      el(pair[0]).classList.toggle("invalid", kosong);
+      if (kosong) ok = false;
+    });
+    return ok;
+  }
+  el("btnWaSurat").addEventListener("click", function(ev){
+    if (!validasiSurat()){
+      ev.preventDefault();
+      toast("Lengkapi dulu nama, keperluan, dan nomor HP.");
+      var first = document.querySelector(".field.invalid input, .field.invalid textarea");
+      if (first) first.focus();
+    }
+  });
+  el("btnCopySurat").addEventListener("click", function(){
+    var teks = pesanSurat();
+    function done(){ toast("Teks pengajuan tersalin."); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(teks).then(done, function(){ fallbackCopy(teks); done(); });
+    } else { fallbackCopy(teks); done(); }
+  });
+  function fallbackCopy(teks){
+    var ta = document.createElement("textarea");
+    ta.value = teks; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* ================= Kontak ================= */
+  var WA_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>';
+  el("kontakList").innerHTML = PENGURUS.map(function(p){
+    var inisial = p.nama.replace(/^BAPAK\s+/, "").split(" ")
+      .map(function(s){ return s[0]; }).join("").slice(0,2).toUpperCase();
+    var pesan = "Assalamu'alaikum, Bapak/Ibu " + p.jabatan + " RT.02/12 Taman Kota Permai 2. Saya warga RT ingin bertanya.";
+    var nomorHTML = p.nomor
+      ? '<div class="no">WhatsApp: ' + p.tampil + '</div>'
+      : '<div class="no">Nomor WhatsApp belum tercantum</div>';
+    var tombolHTML = p.nomor
+      ? '<a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/' + p.nomor +
+        '?text=' + encodeURIComponent(pesan) + '">' + WA_ICON + 'Chat</a>'
+      : '';
+    return '<div class="pengurus"><div class="avatar">' + inisial + '</div>' +
+      '<div class="info"><div class="jabatan">' + p.jabatan + '</div>' +
+      '<div class="nm">' + p.nama + '</div>' + nomorHTML + '</div>' +
+      tombolHTML + '</div>';
+  }).join("");
+})();
+</script>
+</body>
+</html>
